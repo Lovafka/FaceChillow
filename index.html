@@ -5,8 +5,141 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#121212" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FaceChillow" />
   <title>FaceChillow</title>
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="512x512" />
+  <link id="faviconLink" rel="icon" type="image/png" sizes="512x512" />
+  <script>
+    (function () {
+      try {
+        var canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        // 1. Dark charcoal background (#121212)
+        ctx.fillStyle = "#121212";
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Subtle radial glow behind shield
+        var bgGlow = ctx.createRadialGradient(256, 256, 30, 256, 256, 230);
+        bgGlow.addColorStop(0, "rgba(255, 85, 0, 0.22)");
+        bgGlow.addColorStop(1, "rgba(18, 18, 18, 0)");
+        ctx.fillStyle = bgGlow;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // 2. Thin orange frame
+        var pad = 18;
+        var r = 84;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pad + r, pad);
+        ctx.lineTo(512 - pad - r, pad);
+        ctx.quadraticCurveTo(512 - pad, pad, 512 - pad, pad + r);
+        ctx.lineTo(512 - pad, 512 - pad - r);
+        ctx.quadraticCurveTo(512 - pad, 512 - pad, 512 - pad - r, 512 - pad);
+        ctx.lineTo(pad + r, 512 - pad);
+        ctx.quadraticCurveTo(pad, 512 - pad, pad, 512 - pad - r);
+        ctx.lineTo(pad, pad + r);
+        ctx.quadraticCurveTo(pad, pad, pad + r, pad);
+        ctx.closePath();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#FF5500";
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Central bright orange gradient shield/emblem (#FF5500 -> #FF8A2B)
+        var shieldGrad = ctx.createLinearGradient(116, 86, 396, 434);
+        shieldGrad.addColorStop(0, "#FF7A1A");
+        shieldGrad.addColorStop(0.5, "#FF5500");
+        shieldGrad.addColorStop(1, "#CC3D00");
+
+        ctx.save();
+        ctx.shadowColor = "rgba(255, 85, 0, 0.45)";
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 8;
+
+        ctx.beginPath();
+        ctx.moveTo(256, 78);
+        ctx.lineTo(396, 128);
+        ctx.lineTo(382, 286);
+        ctx.quadraticCurveTo(372, 368, 256, 436);
+        ctx.quadraticCurveTo(140, 368, 130, 286);
+        ctx.lineTo(116, 128);
+        ctx.closePath();
+        ctx.fillStyle = shieldGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Inner crisp bevel stroke on shield
+        ctx.beginPath();
+        ctx.moveTo(256, 92);
+        ctx.lineTo(382, 138);
+        ctx.lineTo(369, 283);
+        ctx.quadraticCurveTo(360, 356, 256, 420);
+        ctx.quadraticCurveTo(152, 356, 143, 283);
+        ctx.lineTo(130, 138);
+        ctx.closePath();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.stroke();
+
+        // 4. White geometric crown above FC
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.moveTo(202, 184);
+        ctx.lineTo(194, 146);
+        ctx.lineTo(228, 166);
+        ctx.lineTo(256, 134);
+        ctx.lineTo(284, 166);
+        ctx.lineTo(318, 146);
+        ctx.lineTo(310, 184);
+        ctx.closePath();
+        ctx.fill();
+
+        // 5. Bold geometric white "FC" monogram
+        ctx.fillStyle = "#FFFFFF";
+        // Letter F
+        ctx.beginPath();
+        ctx.moveTo(164, 204);
+        ctx.lineTo(246, 204);
+        ctx.lineTo(240, 232);
+        ctx.lineTo(196, 232);
+        ctx.lineTo(196, 256);
+        ctx.lineTo(234, 256);
+        ctx.lineTo(228, 282);
+        ctx.lineTo(196, 282);
+        ctx.lineTo(196, 332);
+        ctx.lineTo(164, 332);
+        ctx.closePath();
+        ctx.fill();
+
+        // Letter C (sharp esports angular C)
+        ctx.beginPath();
+        ctx.moveTo(346, 204);
+        ctx.lineTo(274, 204);
+        ctx.lineTo(256, 224);
+        ctx.lineTo(256, 312);
+        ctx.lineTo(274, 332);
+        ctx.lineTo(346, 332);
+        ctx.lineTo(340, 304);
+        ctx.lineTo(288, 304);
+        ctx.lineTo(288, 232);
+        ctx.lineTo(340, 232);
+        ctx.closePath();
+        ctx.fill();
+
+        var dataUrl = canvas.toDataURL("image/png");
+        var appleIcon = document.getElementById("appleTouchIconLink");
+        var favIcon = document.getElementById("faviconLink");
+        if (appleIcon) appleIcon.href = dataUrl;
+        if (favIcon) favIcon.href = dataUrl;
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       --bg-primary: #121212;
@@ -27,7 +160,7 @@
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-sm: 7px;
-      --nav-height: 66px;
+      --nav-height: 64px;
     }
 
     * {
@@ -37,20 +170,26 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-primary);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
       width: 100%;
       max-width: 100%;
+      min-height: 100dvh;
       overflow-x: hidden;
       background-color: var(--bg-primary);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       line-height: 1.45;
-      min-height: 100dvh;
-    }
-
-    body {
       padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 28px);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
+      display: flex;
+      flex-direction: column;
     }
 
     /* Header */
@@ -58,39 +197,40 @@
       position: sticky;
       top: 0;
       z-index: 40;
+      width: 100%;
       background-color: #161616;
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .brand-logo {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       background: linear-gradient(135deg, #FF5500, #FF8033);
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       color: #fff;
       letter-spacing: -0.5px;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.3px;
       color: var(--text-primary);
@@ -101,21 +241,57 @@
       color: var(--accent);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lang-toggle-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lang-toggle-btn span.active-lang {
+      color: var(--accent);
+    }
+
     .header-pill {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 4px 10px 4px 8px;
-      font-size: 13px;
+      padding: 3px 10px 3px 6px;
+      font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
+      max-width: 175px;
+    }
+
+    #headerNickname {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .header-elo {
       color: var(--accent);
+      white-space: nowrap;
     }
 
     /* Desktop Top Nav */
@@ -147,22 +323,29 @@
       border-color: var(--accent);
     }
 
-    /* Mobile Bottom Nav */
+    /* Mobile Bottom Nav - Fixed for iOS PWA Standalone */
     .mobile-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
+      width: 100%;
       z-index: 50;
       background-color: #161616;
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
     }
 
     .mobile-nav button {
+      flex: 1 1 0%;
+      min-width: 0;
+      height: var(--nav-height);
       background: transparent;
       border: none;
       color: var(--text-secondary);
@@ -175,12 +358,14 @@
       font-weight: 700;
       cursor: pointer;
       position: relative;
+      padding: 6px 4px;
     }
 
     .mobile-nav button svg {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       stroke-width: 2.2;
+      flex-shrink: 0;
     }
 
     .mobile-nav button.active {
@@ -191,6 +376,8 @@
       content: "";
       position: absolute;
       top: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 36px;
       height: 3px;
       background: var(--accent);
@@ -218,12 +405,14 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      flex: 1 0 auto;
     }
 
     .tab-panel {
       display: none;
       flex-direction: column;
       gap: 16px;
+      width: 100%;
     }
 
     .tab-panel.active {
@@ -246,6 +435,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -420,6 +610,42 @@
 
     .mode-btn.active span {
       color: var(--accent);
+    }
+
+    /* Active Map Pool Preview */
+    .pool-preview-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .pool-preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .pool-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pool-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
     /* Stakes Row */
@@ -765,7 +991,35 @@
       margin-top: 2px;
     }
 
-    /* Map Stats Table */
+    /* Map Stats Tabs & Table */
+    .pool-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .pool-tab-btn {
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pool-tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
     .map-stats-list {
       display: flex;
       flex-direction: column;
@@ -875,7 +1129,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 14px);
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 14px);
       transform: translateX(-50%) translateY(20px);
       background: #262626;
       color: #fff;
@@ -932,15 +1186,21 @@
     </div>
 
     <nav class="desktop-nav" aria-label="Primary Navigation">
-      <button type="button" class="nav-btn active" data-tab="play">Play</button>
-      <button type="button" class="nav-btn" data-tab="upload">Upload</button>
-      <button type="button" class="nav-btn" data-tab="profile">Profile</button>
+      <button type="button" class="nav-btn active" data-tab="play" data-i18n="nav_play">Play</button>
+      <button type="button" class="nav-btn" data-tab="upload" data-i18n="nav_upload">Upload</button>
+      <button type="button" class="nav-btn" data-tab="profile" data-i18n="nav_profile">Profile</button>
     </nav>
 
-    <div class="header-pill">
-      <span id="headerLevelBadge" class="level-badge sm lvl-4">4</span>
-      <span id="headerNickname">Player</span>
-      <span class="header-elo" id="headerElo">1000 ELO</span>
+    <div class="header-actions">
+      <button type="button" class="lang-toggle-btn" id="headerLangBtn" aria-label="Switch Language">
+        <span id="langOptEn" class="active-lang">EN</span> / <span id="langOptRu">RU</span>
+      </button>
+
+      <div class="header-pill">
+        <span id="headerLevelBadge" class="level-badge sm lvl-4">4</span>
+        <span id="headerNickname">Player</span>
+        <span class="header-elo" id="headerElo">1000 ELO</span>
+      </div>
     </div>
   </header>
 
@@ -951,33 +1211,42 @@
     <section id="tab-play" class="tab-panel active">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Competitive Matchmaking</div>
-          <span class="badge-pill orange" id="playCalibrationPill">Calibration 0/10</span>
+          <div class="card-title" data-i18n="comp_matchmaking">Competitive Matchmaking</div>
+          <span class="badge-pill orange" id="playCalibrationPill">Calibration: 0/10</span>
         </div>
 
-        <div class="field-label" style="margin-bottom: 8px;">Select Queue Mode</div>
+        <div class="field-label" style="margin-bottom: 8px;" data-i18n="select_queue_mode">Select Queue Mode</div>
         <div class="mode-grid" id="modeSelector">
-          <button type="button" class="mode-btn active" data-mode="5v5">5v5<span>Competitive</span></button>
-          <button type="button" class="mode-btn" data-mode="2v2">2v2<span>Wingman</span></button>
-          <button type="button" class="mode-btn" data-mode="1v1">1v1<span>Duel</span></button>
+          <button type="button" class="mode-btn active" data-mode="5v5">5v5<span data-i18n="mode_comp">Competitive</span></button>
+          <button type="button" class="mode-btn" data-mode="2v2">2v2<span data-i18n="mode_wing">Allies</span></button>
+          <button type="button" class="mode-btn" data-mode="1v1">1v1<span data-i18n="mode_duel">Duel</span></button>
+        </div>
+
+        <!-- Active Map Pool Preview -->
+        <div class="pool-preview-box">
+          <div class="pool-preview-header">
+            <span data-i18n="active_map_pool">Active Map Pool</span>
+            <span id="activePoolTypeBadge" style="color: var(--accent);">Competitive / Allies (7 Maps)</span>
+          </div>
+          <div class="pool-chips" id="activeMapPoolChips"></div>
         </div>
 
         <div class="stakes-bar">
           <div>
-            <div class="stake-item-label">Base Win</div>
+            <div class="stake-item-label" data-i18n="base_win">Base Win</div>
             <div class="stake-item-val" style="color: var(--win);" id="stakeWinText">+50 ELO</div>
           </div>
           <div>
-            <div class="stake-item-label">Base Loss</div>
+            <div class="stake-item-label" data-i18n="base_loss">Base Loss</div>
             <div class="stake-item-val" style="color: var(--loss);" id="stakeLossText">-50 ELO</div>
           </div>
           <div>
-            <div class="stake-item-label">Win Streak</div>
-            <div class="stake-item-val" style="color: var(--accent);" id="stakeStreakText">0</div>
+            <div class="stake-item-label" data-i18n="win_streak">Win Streak</div>
+            <div class="stake-item-val" style="color: var(--accent);" id="stakeStreakText">0W</div>
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" id="findMatchBtn">Find Match</button>
+        <button type="button" class="btn btn-primary" id="findMatchBtn" data-i18n="find_match">Find Match</button>
 
         <div class="search-box" id="searchingBox">
           <div class="pulse-ring">
@@ -986,22 +1255,22 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </div>
-          <div style="font-weight: 800; font-size: 16px;">Searching StandChillow Servers...</div>
+          <div style="font-weight: 800; font-size: 16px;" data-i18n="searching_servers">Searching StandChillow Servers...</div>
           <div style="font-size: 13px; color: var(--text-secondary);" id="searchQueueLabel">Queue: 5v5 Competitive</div>
-          <button type="button" class="btn btn-secondary btn-sm" id="cancelSearchBtn">Cancel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cancelSearchBtn" data-i18n="cancel">Cancel</button>
         </div>
       </div>
 
       <!-- Map Veto Card -->
       <div class="card hidden" id="vetoCard">
         <div class="card-header">
-          <div class="card-title">Map Veto</div>
+          <div class="card-title" data-i18n="map_veto">Map Veto</div>
           <span class="badge-pill orange" id="vetoModeBadge">5v5</span>
         </div>
 
         <div class="veto-status">
           <div>
-            <div style="font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase;">Current Turn</div>
+            <div style="font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase;" data-i18n="current_turn">Current Turn</div>
             <div style="font-size: 15px; font-weight: 800;" id="vetoTurnText">Your Turn to Ban</div>
           </div>
           <span class="badge-pill" id="vetoRemainingBadge">6 Bans Left</span>
@@ -1013,15 +1282,15 @@
       <!-- Match Ready Card -->
       <div class="card ready-card hidden" id="matchReadyCard">
         <div class="card-header">
-          <div class="card-title" style="color: var(--win);">Match Ready</div>
+          <div class="card-title" style="color: var(--win);" data-i18n="match_ready">Match Ready</div>
           <span class="badge-pill win" id="readyMapBadge">Sandstone</span>
         </div>
-        <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 14px;">
+        <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 14px;" id="readyDescParagraph">
           Selected Map: <strong style="color: #fff;" id="readyMapText">Sandstone</strong> (<span id="readyModeText">5v5</span>). Play your match in StandChillow, take a screenshot of the final scoreboard, and upload it to record your ELO.
         </p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-success" id="goToUploadBtn" style="flex: 1;">Upload Screenshot After Game</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetLobbyBtn">Reset Lobby</button>
+          <button type="button" class="btn btn-success" id="goToUploadBtn" style="flex: 1;" data-i18n="upload_after_game">Upload Screenshot After Game</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetLobbyBtn" data-i18n="reset_lobby">Reset Lobby</button>
         </div>
       </div>
     </section>
@@ -1030,7 +1299,7 @@
     <section id="tab-upload" class="tab-panel">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">AI Scoreboard Scanner</div>
+          <div class="card-title" data-i18n="ai_scanner">AI Scoreboard Scanner</div>
           <span class="badge-pill orange">Gemini 2.5 Flash</span>
         </div>
 
@@ -1040,15 +1309,15 @@
             <circle cx="8.5" cy="8.5" r="1.5"></circle>
             <polyline points="21 15 16 10 5 21"></polyline>
           </svg>
-          <div style="font-weight: 800; font-size: 15px;">Tap to Select Match Screenshot</div>
-          <div style="font-size: 12px; color: var(--text-secondary);">Supports iOS Photo Library, Android Gallery &amp; PC</div>
+          <div style="font-weight: 800; font-size: 15px;" data-i18n="tap_select_screenshot">Tap to Select Match Screenshot</div>
+          <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="supports_platforms">Supports iOS Photo Library, Android Gallery &amp; PC</div>
         </label>
         <input type="file" id="screenshotInput" accept="image/*" class="hidden" />
         <img id="screenshotPreview" class="preview-img" alt="Scoreboard Preview" />
 
         <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <button type="button" class="btn btn-primary" id="scanAiBtn" disabled>Scan with AI</button>
-          <button type="button" class="btn btn-secondary" id="manualToggleBtn">Manual Entry</button>
+          <button type="button" class="btn btn-primary" id="scanAiBtn" disabled data-i18n="scan_with_ai">Scan with AI</button>
+          <button type="button" class="btn btn-secondary" id="manualToggleBtn" data-i18n="manual_entry">Manual Entry</button>
         </div>
         <div id="scanStatusMsg" style="font-size: 13px; color: var(--text-secondary); margin-top: 8px; text-align: center;"></div>
       </div>
@@ -1056,51 +1325,51 @@
       <!-- Confirmation & ELO Calculation Card -->
       <div class="card" id="confirmMatchCard">
         <div class="card-header">
-          <div class="card-title">Match Result &amp; ELO Preview</div>
+          <div class="card-title" data-i18n="match_result_preview">Match Result &amp; ELO Preview</div>
           <span class="badge-pill" id="entrySourceBadge">Manual / Ready</span>
         </div>
 
         <div class="form-grid">
           <div class="form-row-2">
             <div class="field-group">
-              <label class="field-label" for="matchMapSelect">Map</label>
-              <select id="matchMapSelect"></select>
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="matchOutcomeSelect">Outcome</label>
-              <select id="matchOutcomeSelect">
-                <option value="Win">Win</option>
-                <option value="Loss">Loss</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row-2">
-            <div class="field-group">
-              <label class="field-label" for="matchScoreInput">Final Score</label>
-              <input type="text" id="matchScoreInput" placeholder="13-8" value="13-8" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="matchModeSelect">Mode</label>
+              <label class="field-label" for="matchModeSelect" data-i18n="label_mode">Mode</label>
               <select id="matchModeSelect">
                 <option value="5v5">5v5</option>
                 <option value="2v2">2v2</option>
                 <option value="1v1">1v1</option>
               </select>
             </div>
+            <div class="field-group">
+              <label class="field-label" for="matchMapSelect" data-i18n="label_map">Map</label>
+              <select id="matchMapSelect"></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label" for="matchOutcomeSelect" data-i18n="label_outcome">Outcome</label>
+              <select id="matchOutcomeSelect">
+                <option value="Win" data-i18n="opt_win">Win</option>
+                <option value="Loss" data-i18n="opt_loss">Loss</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="matchScoreInput" data-i18n="label_score">Final Score</label>
+              <input type="text" id="matchScoreInput" placeholder="13-8" value="13-8" />
+            </div>
           </div>
 
           <div class="form-row-3">
             <div class="field-group">
-              <label class="field-label" for="killsInput">Kills</label>
+              <label class="field-label" for="killsInput" data-i18n="label_kills">Kills</label>
               <input type="number" id="killsInput" min="0" max="99" value="18" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="deathsInput">Deaths</label>
+              <label class="field-label" for="deathsInput" data-i18n="label_deaths">Deaths</label>
               <input type="number" id="deathsInput" min="0" max="99" value="12" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="assistsInput">Assists</label>
+              <label class="field-label" for="assistsInput" data-i18n="label_assists">Assists</label>
               <input type="number" id="assistsInput" min="0" max="99" value="4" />
             </div>
           </div>
@@ -1108,7 +1377,7 @@
           <!-- Dynamic ELO Breakdown -->
           <div class="elo-breakdown" id="eloBreakdownBox">
             <div class="elo-breakdown-row">
-              <span>Match K/D Ratio:</span>
+              <span data-i18n="match_kd_ratio">Match K/D Ratio:</span>
               <strong id="calcKdDisplay" style="color: #fff;">1.50</strong>
             </div>
             <div class="elo-breakdown-row">
@@ -1116,20 +1385,20 @@
               <strong id="calcBaseDisplay" style="color: var(--win);">+50</strong>
             </div>
             <div class="elo-breakdown-row">
-              <span>Performance Modifier:</span>
+              <span data-i18n="perf_modifier">Performance Modifier:</span>
               <strong id="calcPerfDisplay" style="color: var(--win);">+5</strong>
             </div>
             <div class="elo-breakdown-row">
-              <span>Win Streak Bonus (3+):</span>
+              <span data-i18n="streak_bonus">Win Streak Bonus (3+):</span>
               <strong id="calcStreakDisplay" style="color: var(--text-secondary);">+0</strong>
             </div>
             <div class="elo-breakdown-total">
-              <span>Total ELO Change</span>
+              <span data-i18n="total_elo_change">Total ELO Change</span>
               <span id="calcTotalDisplay" style="color: var(--win);">+55 ELO</span>
             </div>
           </div>
 
-          <button type="button" class="btn btn-success" id="confirmSaveMatchBtn">Confirm &amp; Update ELO</button>
+          <button type="button" class="btn btn-success" id="confirmSaveMatchBtn" data-i18n="confirm_update_elo">Confirm &amp; Update ELO</button>
         </div>
       </div>
     </section>
@@ -1148,13 +1417,13 @@
           </div>
           <div style="text-align: right;">
             <div style="font-size: 22px; font-weight: 900; color: var(--accent);" id="profileEloBig">1000</div>
-            <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Current ELO</div>
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;" data-i18n="current_elo">Current ELO</div>
           </div>
         </div>
 
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span id="progressLeftLabel">Calibration Progress</span>
+            <span id="progressLeftLabel">Calibration Phase</span>
             <span id="progressRightLabel">0 / 10 Matches</span>
           </div>
           <div class="progress-track">
@@ -1165,15 +1434,15 @@
         <div class="stats-grid-3">
           <div class="stat-box">
             <div class="stat-box-val" id="statMatches">0</div>
-            <div class="stat-box-lbl">Matches</div>
+            <div class="stat-box-lbl" data-i18n="stat_matches">Matches</div>
           </div>
           <div class="stat-box">
             <div class="stat-box-val" id="statWinrate">0%</div>
-            <div class="stat-box-lbl">Winrate</div>
+            <div class="stat-box-lbl" data-i18n="stat_winrate">Winrate</div>
           </div>
           <div class="stat-box">
             <div class="stat-box-val" id="statKd">0.00</div>
-            <div class="stat-box-lbl">Overall K/D</div>
+            <div class="stat-box-lbl" data-i18n="stat_kd">Overall K/D</div>
           </div>
         </div>
       </div>
@@ -1181,7 +1450,7 @@
       <!-- ELO History Chart Card -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">ELO Progression (Last 20)</div>
+          <div class="card-title" data-i18n="elo_progression">ELO Progression (Last 20)</div>
           <span class="badge-pill" id="chartRangeBadge">Start: 1000</span>
         </div>
         <div class="chart-container" id="eloChartWrap"></div>
@@ -1190,14 +1459,20 @@
       <!-- Map Statistics Breakdown Card -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Map Statistics</div>
-          <span class="badge-pill">7 Maps</span>
+          <div class="card-title" data-i18n="map_statistics">Map Statistics</div>
+          <span class="badge-pill" id="mapStatsPoolCountBadge">7 Maps</span>
         </div>
+
+        <div class="pool-tabs" id="mapStatsPoolTabs">
+          <button type="button" class="pool-tab-btn active" data-pool="standard" data-i18n="pool_tab_standard">Competitive / Allies</button>
+          <button type="button" class="pool-tab-btn" data-pool="duel" data-i18n="pool_tab_duel">1v1 Duel Maps</button>
+        </div>
+
         <div class="map-stat-row map-stat-header">
-          <span>Map</span>
-          <span style="text-align: center;">Played</span>
-          <span style="text-align: center;">Win %</span>
-          <span style="text-align: right;">Avg K/D</span>
+          <span data-i18n="col_map">Map</span>
+          <span style="text-align: center;" data-i18n="col_played">Played</span>
+          <span style="text-align: center;" data-i18n="col_win_pct">Win %</span>
+          <span style="text-align: right;" data-i18n="col_avg_kd">Avg K/D</span>
         </div>
         <div class="map-stats-list" id="mapStatsList"></div>
       </div>
@@ -1205,30 +1480,39 @@
       <!-- Settings & Backup Card -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Profile Settings &amp; Backup</div>
+          <div class="card-title" data-i18n="profile_settings">Profile Settings &amp; Backup</div>
         </div>
         <div class="form-grid">
           <div class="form-row-2">
             <div class="field-group">
-              <label class="field-label" for="settingsNickname">In-Game Nickname</label>
-              <input type="text" id="settingsNickname" placeholder="Your Nickname" />
+              <label class="field-label" for="settingsNickname" data-i18n="label_nickname">In-Game Nickname</label>
+              <input type="text" id="settingsNickname" placeholder="Player" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="settingsStartElo">Starting ELO</label>
+              <label class="field-label" for="settingsStartElo" data-i18n="label_start_elo">Starting ELO</label>
               <input type="number" id="settingsStartElo" min="100" max="5000" step="10" value="1000" />
             </div>
           </div>
 
-          <div class="field-group">
-            <label class="field-label" for="settingsApiKey">Gemini API Key (Saved Locally)</label>
-            <input type="password" id="settingsApiKey" placeholder="AIzaSy..." />
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label" for="settingsLanguage" data-i18n="label_language">Language / Язык</label>
+              <select id="settingsLanguage">
+                <option value="en">English (EN)</option>
+                <option value="ru">Русский (RU)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="settingsApiKey" data-i18n="label_api_key">Gemini API Key (Local)</label>
+              <input type="password" id="settingsApiKey" placeholder="AIzaSy..." />
+            </div>
           </div>
 
-          <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Profile Settings</button>
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn" data-i18n="save_settings">Save Profile Settings</button>
 
           <div class="form-row-2">
-            <button type="button" class="btn btn-secondary" id="exportJsonBtn">Export Backup (JSON)</button>
-            <button type="button" class="btn btn-secondary" id="importJsonBtn">Import Backup (JSON)</button>
+            <button type="button" class="btn btn-secondary" id="exportJsonBtn" data-i18n="export_json">Export Backup (JSON)</button>
+            <button type="button" class="btn btn-secondary" id="importJsonBtn" data-i18n="import_json">Import Backup (JSON)</button>
             <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
           </div>
         </div>
@@ -1237,18 +1521,18 @@
       <!-- Match History Card -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Match History</div>
-          <button type="button" class="btn btn-danger btn-sm" id="clearHistoryBtn">Clear</button>
+          <div class="card-title" data-i18n="match_history">Match History</div>
+          <button type="button" class="btn btn-danger btn-sm" id="clearHistoryBtn" data-i18n="clear_btn">Clear</button>
         </div>
         <div class="history-list" id="matchHistoryList"></div>
       </div>
 
       <!-- Bottom Reset Stats Button -->
       <div class="reset-footer-box">
-        <div style="font-size: 12px; color: var(--text-secondary);">
-          Полный сброс истории матчей, ELO (до 1000) и калибровки (0/10). Никнейм и Gemini API Key сохранятся.
+        <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="reset_desc">
+          Reset all match history, map stats, win streaks, ELO (to 1000), and calibration (to 0/10). Your nickname, language, and Gemini API Key will be preserved.
         </div>
-        <button type="button" class="btn btn-danger-solid" id="resetStatsBtn">Сбросить статистику</button>
+        <button type="button" class="btn btn-danger-solid" id="resetStatsBtn" data-i18n="reset_stats_btn">Reset Stats</button>
       </div>
     </section>
 
@@ -1260,7 +1544,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <polygon points="5 3 19 12 5 21 5 3"></polygon>
       </svg>
-      <span>Play</span>
+      <span data-i18n="nav_play">Play</span>
     </button>
     <button type="button" class="nav-btn" data-tab="upload">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -1268,25 +1552,25 @@
         <polyline points="17 8 12 3 7 8"></polyline>
         <line x1="12" y1="3" x2="12" y2="15"></line>
       </svg>
-      <span>Upload</span>
+      <span data-i18n="nav_upload">Upload</span>
     </button>
     <button type="button" class="nav-btn" data-tab="profile">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
         <circle cx="12" cy="7" r="4"></circle>
       </svg>
-      <span>Profile</span>
+      <span data-i18n="nav_profile">Profile</span>
     </button>
   </nav>
 
   <!-- Faceit ACCEPT Match Modal -->
   <div class="modal-overlay" id="acceptModal">
     <div class="modal-card">
-      <div class="badge-pill orange" style="align-self: center;">Match Ready</div>
-      <div style="font-size: 22px; font-weight: 900; letter-spacing: 0.5px;">MATCH FOUND</div>
+      <div class="badge-pill orange" style="align-self: center;" data-i18n="match_ready">Match Ready</div>
+      <div style="font-size: 22px; font-weight: 900; letter-spacing: 0.5px;" data-i18n="match_found">MATCH FOUND</div>
       <div style="font-size: 13px; color: var(--text-secondary);" id="modalMatchInfo">5v5 Competitive &bull; StandChillow</div>
       <div class="modal-timer" id="acceptCountdown">15</div>
-      <button type="button" class="btn btn-success" id="acceptMatchBtn" style="font-size: 16px; min-height: 52px;">ACCEPT</button>
+      <button type="button" class="btn btn-success" id="acceptMatchBtn" style="font-size: 16px; min-height: 52px;" data-i18n="accept_btn">ACCEPT</button>
     </div>
   </div>
 
@@ -1296,7 +1580,14 @@
   <script>
     (function () {
       const STORAGE_KEY = "facechillow_data_v1";
-      const MAPS = ["Prison", "Hanami", "Rust", "Dune", "Breeze", "Province", "Sandstone"];
+      const LANG_KEY = "facechillow_lang_v1";
+
+      const MAP_POOLS = {
+        standard: ["Prison", "Hanami", "Rust", "Dune", "Breeze", "Province", "Sandstone"],
+        duel: ["Block", "Cableway", "Pipeline", "Bridge", "Pool", "Temple", "Yard"]
+      };
+
+      const ALL_MAPS = [...MAP_POOLS.standard, ...MAP_POOLS.duel];
 
       const LEVEL_RANGES = [
         { level: 1, min: 100, max: 500 },
@@ -1311,7 +1602,247 @@
         { level: 10, min: 1901, max: 99999 }
       ];
 
-      // Default compatible state
+      const I18N = {
+        en: {
+          nav_play: "Play",
+          nav_upload: "Upload",
+          nav_profile: "Profile",
+          comp_matchmaking: "Competitive Matchmaking",
+          select_queue_mode: "Select Queue Mode",
+          mode_comp: "Competitive",
+          mode_wing: "Allies",
+          mode_duel: "Duel",
+          active_map_pool: "Active Map Pool",
+          pool_standard_label: "Competitive / Allies (7 Maps)",
+          pool_duel_label: "1v1 Duel (7 Maps)",
+          base_win: "Base Win",
+          base_loss: "Base Loss",
+          win_streak: "Win Streak",
+          find_match: "Find Match",
+          searching_servers: "Searching StandChillow Servers...",
+          queue_label: "Queue: {mode} {type}",
+          cancel: "Cancel",
+          map_veto: "Map Veto",
+          current_turn: "Current Turn",
+          your_turn_ban: "Your Turn to Ban",
+          enemy_banning: "Enemy Captain Banning...",
+          decider_map: "Decider: {map}",
+          bans_left: "{n} Bans Left",
+          ban_left_one: "1 Ban Left",
+          map_selected: "Map Selected",
+          veto_available: "Available",
+          veto_banned: "Banned",
+          veto_picked: "Selected Map",
+          veto_waiting: "Waiting...",
+          veto_tap_ban: "Tap to Ban",
+          match_ready: "Match Ready",
+          match_found: "MATCH FOUND",
+          accept_btn: "ACCEPT",
+          ready_desc: "Selected Map: <strong style=\"color: #fff;\">{map}</strong> ({mode}). Play your match in StandChillow, take a screenshot of the final scoreboard, and upload it to record your ELO.",
+          upload_after_game: "Upload Screenshot After Game",
+          reset_lobby: "Reset Lobby",
+          ai_scanner: "AI Scoreboard Scanner",
+          tap_select_screenshot: "Tap to Select Match Screenshot",
+          supports_platforms: "Supports iOS Photo Library, Android Gallery & PC",
+          scan_with_ai: "Scan with AI",
+          manual_entry: "Manual Entry",
+          match_result_preview: "Match Result & ELO Preview",
+          source_manual_ready: "Manual / Ready",
+          source_manual: "Manual Entry",
+          source_ai: "AI Scanned",
+          label_mode: "Mode",
+          label_map: "Map",
+          label_outcome: "Outcome",
+          opt_win: "Win",
+          opt_loss: "Loss",
+          label_score: "Final Score",
+          label_kills: "Kills",
+          label_deaths: "Deaths",
+          label_assists: "Assists",
+          match_kd_ratio: "Match K/D Ratio:",
+          base_stake_cal: "Base Stake (Calibration):",
+          base_stake_std: "Base Stake (Standard):",
+          perf_modifier: "Performance Modifier:",
+          streak_bonus: "Win Streak Bonus (3+):",
+          total_elo_change: "Total ELO Change",
+          confirm_update_elo: "Confirm & Update ELO",
+          current_elo: "Current ELO",
+          calibration_pill: "Calibration: {n}/10",
+          skill_level_pill: "Skill Level {lvl}",
+          cal_subtext: "Calibration: {n}/10 Matches • 2x Stakes Active",
+          cal_phase: "Calibration Phase",
+          cal_progress_right: "{n} / 10 Matches",
+          skill_subtext: "Faceit Skill Level {lvl} • Streak: {streak}W",
+          max_level_label: "Max Skill Level 10",
+          progress_to_lvl: "Progress to Level {lvl}",
+          stat_matches: "Matches",
+          stat_winrate: "Winrate",
+          stat_kd: "Overall K/D",
+          elo_progression: "ELO Progression (Last 20)",
+          chart_start: "Start: {elo}",
+          chart_range: "Range: {min}–{max}",
+          map_statistics: "Map Statistics",
+          pool_tab_standard: "Competitive / Allies",
+          pool_tab_duel: "1v1 Duel Maps",
+          maps_count: "{n} Maps",
+          col_map: "Map",
+          col_played: "Played",
+          col_win_pct: "Win %",
+          col_avg_kd: "Avg K/D",
+          profile_settings: "Profile Settings & Backup",
+          label_nickname: "In-Game Nickname",
+          label_start_elo: "Starting ELO",
+          label_language: "Language / Язык",
+          label_api_key: "Gemini API Key (Local)",
+          save_settings: "Save Profile Settings",
+          export_json: "Export Backup (JSON)",
+          import_json: "Import Backup (JSON)",
+          match_history: "Match History",
+          clear_btn: "Clear",
+          empty_history: "No matches recorded yet. Play a match and upload your scoreboard!",
+          reset_desc: "Reset all match history, map stats, win streaks, ELO (to 1000), and calibration (to 0/10). Your nickname, language, and Gemini API Key will be preserved.",
+          reset_stats_btn: "Reset Stats",
+          confirm_reset: "Are you sure you want to clear all match history and reset your stats to 1000 ELO (Calibration 0/10)? Your nickname, language, and Gemini API Key will be kept.",
+          toast_reset_done: "Stats reset: 1000 ELO, Calibration 0/10.",
+          toast_match_missed: "Match missed: You did not accept in time.",
+          toast_select_shot: "Please select a screenshot first.",
+          toast_need_api_key: "Add your Gemini API Key in Profile first.",
+          toast_scan_ready: "Screenshot ready. Tap 'Scan with AI' or fill details below.",
+          toast_manual_ready: "Manual entry ready below.",
+          status_analyzing: "Analyzing scoreboard with Gemini AI...",
+          status_scan_ok: "Scan complete! Verify values below before confirming.",
+          status_scan_fail: "Could not parse screenshot automatically. Use manual fields below.",
+          toast_scan_ok: "Scoreboard parsed successfully!",
+          toast_scan_fail: "AI Scan failed: check API key or image.",
+          toast_match_saved: "Match saved! {delta} ELO",
+          toast_settings_saved: "Profile settings saved.",
+          toast_backup_exported: "Backup JSON exported.",
+          toast_backup_restored: "Backup restored successfully!",
+          toast_backup_invalid: "Invalid JSON backup file.",
+          toast_storage_full: "Storage full or restricted.",
+          streak_bonus_badge: "{s}W (+5 Bonus)"
+        },
+        ru: {
+          nav_play: "Играть",
+          nav_upload: "Загрузить",
+          nav_profile: "Профиль",
+          comp_matchmaking: "Соревновательный поиск",
+          select_queue_mode: "Выберите режим игры",
+          mode_comp: "Соревновательный",
+          mode_wing: "Союзники",
+          mode_duel: "Дуэль",
+          active_map_pool: "Активный пул карт",
+          pool_standard_label: "Соревновательный / Союзники (7 карт)",
+          pool_duel_label: "1v1 Дуэль (7 карт)",
+          base_win: "Победа (база)",
+          base_loss: "Поражение (база)",
+          win_streak: "Серия побед",
+          find_match: "Найти матч",
+          searching_servers: "Поиск серверов StandChillow...",
+          queue_label: "Режим: {mode} {type}",
+          cancel: "Отмена",
+          map_veto: "Выбор карты (Veto)",
+          current_turn: "Текущий ход",
+          your_turn_ban: "Ваш ход: забаньте карту",
+          enemy_banning: "Капитан соперника банит...",
+          decider_map: "Итоговая карта: {map}",
+          bans_left: "Осталось банов: {n}",
+          ban_left_one: "Остался 1 бан",
+          map_selected: "Карта выбрана",
+          veto_available: "Доступна",
+          veto_banned: "Забанена",
+          veto_picked: "Выбрана",
+          veto_waiting: "Ожидание...",
+          veto_tap_ban: "Нажмите для бана",
+          match_ready: "Матч готов",
+          match_found: "МАТЧ НАЙДЕН",
+          accept_btn: "ПРИНЯТЬ",
+          ready_desc: "Выбранная карта: <strong style=\"color: #fff;\">{map}</strong> ({mode}). Сыграйте матч в StandChillow, сделайте скриншот финальной таблицы и загрузите его для начисления ELO.",
+          upload_after_game: "Загрузить скриншот после игры",
+          reset_lobby: "Сбросить лобби",
+          ai_scanner: "ИИ-сканер таблицы счёта",
+          tap_select_screenshot: "Нажмите, чтобы выбрать скриншот матча",
+          supports_platforms: "Поддержка фотогалереи iOS, Android и ПК",
+          scan_with_ai: "Сканировать ИИ",
+          manual_entry: "Вручную",
+          match_result_preview: "Результат матча и расчёт ELO",
+          source_manual_ready: "Вручную / Готово",
+          source_manual: "Ручной ввод",
+          source_ai: "Распознано ИИ",
+          label_mode: "Режим",
+          label_map: "Карта",
+          label_outcome: "Исход",
+          opt_win: "Победа",
+          opt_loss: "Поражение",
+          label_score: "Финальный счёт",
+          label_kills: "Убийства",
+          label_deaths: "Смерти",
+          label_assists: "Помощь",
+          match_kd_ratio: "K/D в матче:",
+          base_stake_cal: "База (Калибровка):",
+          base_stake_std: "База (Стандарт):",
+          perf_modifier: "Бонус за K/D:",
+          streak_bonus: "Бонус за серию (3+):",
+          total_elo_change: "Итоговое изменение ELO",
+          confirm_update_elo: "Подтвердить и обновить ELO",
+          current_elo: "Текущий ELO",
+          calibration_pill: "Калибровка: {n}/10",
+          skill_level_pill: "Уровень {lvl}",
+          cal_subtext: "Калибровка: {n}/10 матчей • Двойные очки ELO",
+          cal_phase: "Фаза калибровки",
+          cal_progress_right: "{n} / 10 матчей",
+          skill_subtext: "Уровень Faceit {lvl} • Серия: {streak}W",
+          max_level_label: "Максимальный 10 уровень",
+          progress_to_lvl: "Прогресс до {lvl} уровня",
+          stat_matches: "Матчи",
+          stat_winrate: "Винрейт",
+          stat_kd: "Общий K/D",
+          elo_progression: "Динамика ELO (последние 20)",
+          chart_start: "Старт: {elo}",
+          chart_range: "Диапазон: {min}–{max}",
+          map_statistics: "Статистика по картам",
+          pool_tab_standard: "Соревновательный / Союзники",
+          pool_tab_duel: "Карты 1v1 Дуэль",
+          maps_count: "{n} карт",
+          col_map: "Карта",
+          col_played: "Игр",
+          col_win_pct: "Побед %",
+          col_avg_kd: "Ср. K/D",
+          profile_settings: "Настройки профиля и бэкап",
+          label_nickname: "Игровой никнейм",
+          label_start_elo: "Начальный ELO",
+          label_language: "Язык / Language",
+          label_api_key: "Gemini API Key (локально)",
+          save_settings: "Сохранить настройки",
+          export_json: "Экспорт бэкапа (JSON)",
+          import_json: "Импорт бэкапа (JSON)",
+          match_history: "История матчей",
+          clear_btn: "Очистить",
+          empty_history: "Матчей пока нет. Сыграйте матч и загрузите скриншот счёта!",
+          reset_desc: "Полный сброс истории матчей, статистики карт, серий побед, ELO (до 1000) и калибровки (до 0/10). Никнейм, язык и Gemini API Key сохранятся.",
+          reset_stats_btn: "Сбросить статистику",
+          confirm_reset: "Вы уверены, что хотите полностью очистить историю матчей и сбросить статистику на 1000 ELO (калибровка 0/10)? Ваш никнейм, язык и Gemini API Key сохранятся.",
+          toast_reset_done: "Статистика сброшена: 1000 ELO, калибровка 0/10.",
+          toast_match_missed: "Матч пропущен: вы не успели нажать Принять.",
+          toast_select_shot: "Сначала выберите скриншот.",
+          toast_need_api_key: "Сначала укажите Gemini API Key в Профиле.",
+          toast_scan_ready: "Скриншот готов. Нажмите «Сканировать ИИ» или заполните поля ниже.",
+          toast_manual_ready: "Ручной ввод готов ниже.",
+          status_analyzing: "Анализ таблицы счёта через Gemini AI...",
+          status_scan_ok: "Сканирование завершено! Проверьте данные ниже.",
+          status_scan_fail: "Не удалось распознать автоматически. Заполните поля вручную.",
+          toast_scan_ok: "Таблица счёта успешно распознана!",
+          toast_scan_fail: "Ошибка ИИ-сканера: проверьте API-ключ или фото.",
+          toast_match_saved: "Матч сохранён! {delta} ELO",
+          toast_settings_saved: "Настройки профиля сохранены.",
+          toast_backup_exported: "Резервная копия JSON скачана.",
+          toast_backup_restored: "Резервная копия восстановлена!",
+          toast_backup_invalid: "Неверный формат JSON-файла.",
+          toast_storage_full: "Хранилище переполнено или недоступно.",
+          streak_bonus_badge: "{s}W (+5 бонус)"
+        }
+      };
+
       const defaultState = {
         nickname: "Player",
         startingElo: 1000,
@@ -1320,19 +1851,58 @@
         matches: []
       };
 
+      let currentLang = loadLang();
       let state = loadState();
       let selectedMode = "5v5";
+      let activeStatsPool = "standard"; // "standard" | "duel"
+      let entrySourceState = "ready"; // "ready" | "manual" | "ai"
       let searchTimeout = null;
       let acceptInterval = null;
       let acceptSeconds = 15;
       let vetoState = {
         active: false,
+        pool: MAP_POOLS.standard,
         banned: [],
-        turn: "user", // "user" | "bot"
+        turn: "user",
         pickedMap: null
       };
       let uploadedImageBase64 = null;
       let uploadedImageMime = "image/jpeg";
+
+      function loadLang() {
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          return saved === "ru" ? "ru" : "en";
+        } catch (e) {
+          return "en";
+        }
+      }
+
+      function saveLang(lang) {
+        currentLang = lang === "ru" ? "ru" : "en";
+        try {
+          localStorage.setItem(LANG_KEY, currentLang);
+        } catch (e) {}
+      }
+
+      function t(key, vars = {}) {
+        const dict = I18N[currentLang] || I18N.en;
+        let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+        Object.keys(vars).forEach((k) => {
+          str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(vars[k]));
+        });
+        return str;
+      }
+
+      function getPoolForMode(mode) {
+        return mode === "1v1" ? MAP_POOLS.duel : MAP_POOLS.standard;
+      }
+
+      function getModeSubtitle(mode) {
+        if (mode === "1v1") return t("mode_duel");
+        if (mode === "2v2") return t("mode_wing");
+        return t("mode_comp");
+      }
 
       function loadState() {
         try {
@@ -1355,7 +1925,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          showToast("Storage full or restricted.");
+          showToast(t("toast_storage_full"));
         }
       }
 
@@ -1401,7 +1971,6 @@
         const calibrating = isCalibrating();
         const base = outcome === "Win" ? (calibrating ? 50 : 25) : (calibrating ? -50 : -25);
 
-        // +1 per 0.1 KD above 1.0 (max +10), -1 per 0.1 KD below 1.0 (max -8)
         const diffFromOne = kd - 1.0;
         let perf = 0;
         if (diffFromOne > 0) {
@@ -1410,7 +1979,6 @@
           perf = Math.max(-8, Math.round(diffFromOne * 10));
         }
 
-        // Win streak bonus: if player is on 3+ win streak (including or prior to this win)
         const priorStreak = getCurrentWinStreak();
         const effectiveStreak = outcome === "Win" ? priorStreak + 1 : 0;
         const streakBonus = outcome === "Win" && effectiveStreak >= 3 ? 5 : 0;
@@ -1427,11 +1995,10 @@
           const ctx = new AudioCtx();
           const now = ctx.currentTime;
 
-          // Sharp, loud Faceit-style double-hit tactical chime
           const notes = [
-            { freq: 587.33, start: 0, dur: 0.14 },     // D5
-            { freq: 880.00, start: 0.13, dur: 0.34 },  // A5
-            { freq: 1174.66, start: 0.13, dur: 0.34 }  // D6 harmonic
+            { freq: 587.33, start: 0, dur: 0.14 },
+            { freq: 880.00, start: 0.13, dur: 0.34 },
+            { freq: 1174.66, start: 0.13, dur: 0.34 }
           ];
 
           notes.forEach((n) => {
@@ -1470,35 +2037,108 @@
         } catch (e) {}
       }
 
+      // Apply Translations across static & dynamic nodes
+      function applyLanguage() {
+        document.documentElement.lang = currentLang;
+
+        document.getElementById("langOptEn").classList.toggle("active-lang", currentLang === "en");
+        document.getElementById("langOptRu").classList.toggle("active-lang", currentLang === "ru");
+        document.getElementById("settingsLanguage").value = currentLang;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          el.textContent = t(key);
+        });
+
+        updateEntrySourceBadge();
+        renderActivePoolPreview();
+        if (!document.getElementById("vetoCard").classList.contains("hidden")) {
+          renderVeto();
+        }
+        if (!document.getElementById("matchReadyCard").classList.contains("hidden") && vetoState.pickedMap) {
+          updateMatchReadyTexts(vetoState.pickedMap);
+        }
+        renderAll();
+      }
+
+      function toggleLanguage() {
+        saveLang(currentLang === "en" ? "ru" : "en");
+        applyLanguage();
+      }
+
+      document.getElementById("headerLangBtn").addEventListener("click", toggleLanguage);
+      document.getElementById("settingsLanguage").addEventListener("change", (e) => {
+        saveLang(e.target.value);
+        applyLanguage();
+      });
+
       // Navigation Tabs
       function switchTab(tabName) {
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === "tab-" + tabName);
+        });
         document.querySelectorAll(".nav-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === tabName);
         });
-        const target = document.getElementById("tab-" + tabName);
-        if (target) target.classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       }
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
-      // Populate Map Dropdowns
-      function initMapSelects() {
+      // Populate Upload Map Dropdown dynamically based on selected mode
+      function populateUploadMapSelect(mode, preferredMap = null) {
         const sel = document.getElementById("matchMapSelect");
-        sel.innerHTML = MAPS.map((m) => `<option value="${m}">${m}</option>`).join("");
+        const currentVal = preferredMap || sel.value;
+        const pool = getPoolForMode(mode);
+        sel.innerHTML = pool.map((m) => `<option value="${m}">${m}</option>`).join("");
+        if (pool.includes(currentVal)) {
+          sel.value = currentVal;
+        } else {
+          sel.value = pool[0];
+        }
       }
 
-      // Play Tab Logic
+      // Render Active Map Pool preview on Play screen
+      function renderActivePoolPreview() {
+        const pool = getPoolForMode(selectedMode);
+        document.getElementById("activePoolTypeBadge").textContent =
+          selectedMode === "1v1" ? t("pool_duel_label") : t("pool_standard_label");
+        document.getElementById("activeMapPoolChips").innerHTML = pool
+          .map((map) => `<span class="pool-chip">${map}</span>`)
+          .join("");
+      }
+
+      // Play Tab Mode Selector
       document.querySelectorAll("#modeSelector .mode-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("#modeSelector .mode-btn").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           selectedMode = btn.dataset.mode;
+
+          // Sync upload mode & map pool
           document.getElementById("matchModeSelect").value = selectedMode;
+          populateUploadMapSelect(selectedMode);
+
+          // Sync profile map stats tab
+          activeStatsPool = selectedMode === "1v1" ? "duel" : "standard";
+          syncMapStatsTabs();
+          renderMapStats();
+
+          renderActivePoolPreview();
         });
+      });
+
+      // Upload Mode Select change -> switch map dropdown pool
+      document.getElementById("matchModeSelect").addEventListener("change", (e) => {
+        const modeVal = e.target.value;
+        populateUploadMapSelect(modeVal);
+        activeStatsPool = modeVal === "1v1" ? "duel" : "standard";
+        syncMapStatsTabs();
+        renderMapStats();
       });
 
       document.getElementById("findMatchBtn").addEventListener("click", () => {
@@ -1506,7 +2146,10 @@
         const searchBox = document.getElementById("searchingBox");
         findBtn.classList.add("hidden");
         searchBox.classList.add("active");
-        document.getElementById("searchQueueLabel").textContent = `Queue: ${selectedMode} Competitive`;
+        document.getElementById("searchQueueLabel").textContent = t("queue_label", {
+          mode: selectedMode,
+          type: getModeSubtitle(selectedMode)
+        });
         document.getElementById("vetoCard").classList.add("hidden");
         document.getElementById("matchReadyCard").classList.add("hidden");
 
@@ -1527,7 +2170,7 @@
       function openAcceptModal() {
         const modal = document.getElementById("acceptModal");
         const timerEl = document.getElementById("acceptCountdown");
-        document.getElementById("modalMatchInfo").textContent = `${selectedMode} Competitive • StandChillow`;
+        document.getElementById("modalMatchInfo").textContent = `${selectedMode} ${getModeSubtitle(selectedMode)} • StandChillow`;
         acceptSeconds = 15;
         timerEl.textContent = acceptSeconds;
         modal.classList.add("active");
@@ -1543,7 +2186,7 @@
           if (acceptSeconds <= 0) {
             clearInterval(acceptInterval);
             modal.classList.remove("active");
-            showToast("Match missed: You did not accept in time.");
+            showToast(t("toast_match_missed"));
           }
         }, 1000);
       }
@@ -1555,10 +2198,12 @@
         startVeto();
       });
 
-      // Interactive Map Veto
+      // Interactive Map Veto (mode-specific pool)
       function startVeto() {
+        const pool = getPoolForMode(selectedMode);
         vetoState = {
           active: true,
+          pool: [...pool],
           banned: [],
           turn: "user",
           pickedMap: null
@@ -1571,38 +2216,44 @@
 
       function renderVeto() {
         const grid = document.getElementById("vetoMapsGrid");
-        const remaining = MAPS.filter((m) => !vetoState.banned.includes(m));
+        const pool = vetoState.pool;
+        const remaining = pool.filter((m) => !vetoState.banned.includes(m));
         const bansLeft = Math.max(0, remaining.length - 1);
 
-        document.getElementById("vetoRemainingBadge").textContent =
-          bansLeft > 0 ? `${bansLeft} Ban${bansLeft === 1 ? "" : "s"} Left` : "Map Selected";
+        if (bansLeft === 0) {
+          document.getElementById("vetoRemainingBadge").textContent = t("map_selected");
+        } else if (bansLeft === 1) {
+          document.getElementById("vetoRemainingBadge").textContent = t("ban_left_one");
+        } else {
+          document.getElementById("vetoRemainingBadge").textContent = t("bans_left", { n: bansLeft });
+        }
 
         if (remaining.length === 1) {
           vetoState.pickedMap = remaining[0];
           vetoState.active = false;
-          document.getElementById("vetoTurnText").textContent = `Decider: ${vetoState.pickedMap}`;
+          document.getElementById("vetoTurnText").textContent = t("decider_map", { map: vetoState.pickedMap });
           showMatchReady(vetoState.pickedMap);
         } else {
           document.getElementById("vetoTurnText").textContent =
-            vetoState.turn === "user" ? "Your Turn to Ban" : "Enemy Captain Banning...";
+            vetoState.turn === "user" ? t("your_turn_ban") : t("enemy_banning");
         }
 
-        grid.innerHTML = MAPS.map((map) => {
+        grid.innerHTML = pool.map((map) => {
           const isBanned = vetoState.banned.includes(map);
           const isPicked = vetoState.pickedMap === map;
           let cls = "map-card";
-          let tag = "Available";
+          let tag = t("veto_available");
           if (isBanned) {
             cls += " banned";
-            tag = "Banned";
+            tag = t("veto_banned");
           } else if (isPicked) {
             cls += " picked";
-            tag = "Selected Map";
+            tag = t("veto_picked");
           } else if (vetoState.turn !== "user") {
             cls += " locked";
-            tag = "Waiting...";
+            tag = t("veto_waiting");
           } else {
-            tag = "Tap to Ban";
+            tag = t("veto_tap_ban");
           }
 
           return `
@@ -1623,7 +2274,7 @@
         playClickTone(320);
         vetoState.banned.push(mapName);
 
-        const remaining = MAPS.filter((m) => !vetoState.banned.includes(m));
+        const remaining = vetoState.pool.filter((m) => !vetoState.banned.includes(m));
         if (remaining.length <= 1) {
           renderVeto();
           return;
@@ -1633,7 +2284,7 @@
         renderVeto();
 
         setTimeout(() => {
-          const stillLeft = MAPS.filter((m) => !vetoState.banned.includes(m));
+          const stillLeft = vetoState.pool.filter((m) => !vetoState.banned.includes(m));
           if (stillLeft.length > 1) {
             const botChoice = stillLeft[Math.floor(Math.random() * stillLeft.length)];
             vetoState.banned.push(botChoice);
@@ -1644,14 +2295,21 @@
         }, 550);
       }
 
+      function updateMatchReadyTexts(mapName) {
+        document.getElementById("readyMapBadge").textContent = mapName;
+        document.getElementById("readyDescParagraph").innerHTML = t("ready_desc", {
+          map: mapName,
+          mode: selectedMode
+        });
+      }
+
       function showMatchReady(mapName) {
         const readyCard = document.getElementById("matchReadyCard");
-        document.getElementById("readyMapBadge").textContent = mapName;
-        document.getElementById("readyMapText").textContent = mapName;
-        document.getElementById("readyModeText").textContent = selectedMode;
+        updateMatchReadyTexts(mapName);
         readyCard.classList.remove("hidden");
-        document.getElementById("matchMapSelect").value = mapName;
+
         document.getElementById("matchModeSelect").value = selectedMode;
+        populateUploadMapSelect(selectedMode, mapName);
         playClickTone(620);
       }
 
@@ -1669,6 +2327,13 @@
       const previewImg = document.getElementById("screenshotPreview");
       const scanAiBtn = document.getElementById("scanAiBtn");
 
+      function updateEntrySourceBadge() {
+        const el = document.getElementById("entrySourceBadge");
+        if (entrySourceState === "ai") el.textContent = t("source_ai");
+        else if (entrySourceState === "manual") el.textContent = t("source_manual");
+        else el.textContent = t("source_manual_ready");
+      }
+
       screenshotInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1680,31 +2345,32 @@
           previewImg.style.display = "block";
           uploadedImageBase64 = result.split(",")[1];
           scanAiBtn.disabled = false;
-          document.getElementById("scanStatusMsg").textContent = "Screenshot ready. Tap 'Scan with AI' or fill details below.";
+          document.getElementById("scanStatusMsg").textContent = t("toast_scan_ready");
         };
         reader.readAsDataURL(file);
       });
 
       document.getElementById("manualToggleBtn").addEventListener("click", () => {
-        document.getElementById("entrySourceBadge").textContent = "Manual Entry";
+        entrySourceState = "manual";
+        updateEntrySourceBadge();
         document.getElementById("confirmMatchCard").scrollIntoView({ behavior: "smooth" });
-        showToast("Manual entry ready below.");
+        showToast(t("toast_manual_ready"));
       });
 
       scanAiBtn.addEventListener("click", async () => {
         if (!uploadedImageBase64) {
-          showToast("Please select a screenshot first.");
+          showToast(t("toast_select_shot"));
           return;
         }
         if (!state.apiKey || !state.apiKey.trim()) {
-          showToast("Add your Gemini API Key in Profile first.");
+          showToast(t("toast_need_api_key"));
           switchTab("profile");
           return;
         }
 
         scanAiBtn.disabled = true;
         const statusEl = document.getElementById("scanStatusMsg");
-        statusEl.textContent = "Analyzing scoreboard with Gemini AI...";
+        statusEl.textContent = t("status_analyzing");
 
         const promptText = `You are analyzing a post-match scoreboard screenshot from the mobile shooter game StandChillow.
 Locate the player named "${state.nickname}" on the scoreboard.
@@ -1712,7 +2378,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
 {
   "outcome": "Win" or "Loss",
   "score": "round score like 13-8",
-  "map": "one of Prison, Hanami, Rust, Dune, Breeze, Province, Sandstone if visible, otherwise empty string",
+  "map": "one of ${ALL_MAPS.join(", ")} if visible, otherwise empty string",
   "kills": number,
   "deaths": number,
   "assists": number
@@ -1753,8 +2419,14 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
           if (parsed.score) {
             document.getElementById("matchScoreInput").value = String(parsed.score);
           }
-          if (parsed.map && MAPS.includes(parsed.map)) {
-            document.getElementById("matchMapSelect").value = parsed.map;
+          if (parsed.map && ALL_MAPS.includes(parsed.map)) {
+            const detectedMode = MAP_POOLS.duel.includes(parsed.map) ? "1v1" : document.getElementById("matchModeSelect").value;
+            if (MAP_POOLS.duel.includes(parsed.map) && document.getElementById("matchModeSelect").value !== "1v1") {
+              document.getElementById("matchModeSelect").value = "1v1";
+            } else if (MAP_POOLS.standard.includes(parsed.map) && document.getElementById("matchModeSelect").value === "1v1") {
+              document.getElementById("matchModeSelect").value = "5v5";
+            }
+            populateUploadMapSelect(detectedMode, parsed.map);
           }
           if (Number.isFinite(Number(parsed.kills))) {
             document.getElementById("killsInput").value = Number(parsed.kills);
@@ -1766,13 +2438,14 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
             document.getElementById("assistsInput").value = Number(parsed.assists);
           }
 
-          document.getElementById("entrySourceBadge").textContent = "AI Scanned";
-          statusEl.textContent = "Scan complete! Verify values below before confirming.";
+          entrySourceState = "ai";
+          updateEntrySourceBadge();
+          statusEl.textContent = t("status_scan_ok");
           updateEloPreviewBox();
-          showToast("Scoreboard parsed successfully!");
+          showToast(t("toast_scan_ok"));
         } catch (err) {
-          statusEl.textContent = "Could not parse screenshot automatically. Use manual fields below.";
-          showToast("AI Scan failed: check API key or image.");
+          statusEl.textContent = t("status_scan_fail");
+          showToast(t("toast_scan_fail"));
         } finally {
           scanAiBtn.disabled = false;
         }
@@ -1787,8 +2460,8 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
 
         document.getElementById("calcKdDisplay").textContent = calc.kd.toFixed(2);
         document.getElementById("calcBaseLabel").textContent = calc.calibrating
-          ? "Base Stake (Calibration):"
-          : "Base Stake (Standard):";
+          ? t("base_stake_cal")
+          : t("base_stake_std");
 
         const baseEl = document.getElementById("calcBaseDisplay");
         baseEl.textContent = (calc.base >= 0 ? "+" : "") + calc.base;
@@ -1842,8 +2515,13 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         state.elo = newElo;
         state.matches.unshift(matchRecord);
         saveState();
+
+        activeStatsPool = MAP_POOLS.duel.includes(map) ? "duel" : "standard";
+        syncMapStatsTabs();
         renderAll();
-        showToast(`Match saved! ${calc.total >= 0 ? "+" : ""}${calc.total} ELO`);
+
+        const deltaFormatted = `${calc.total >= 0 ? "+" : ""}${calc.total}`;
+        showToast(t("toast_match_saved", { delta: deltaFormatted }));
         switchTab("profile");
       });
 
@@ -1858,7 +2536,6 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         state.startingElo = newStart;
         state.apiKey = newKey;
 
-        // If no matches played yet, sync current ELO to starting ELO
         if (state.matches.length === 0) {
           state.elo = newStart;
         } else if (newStart !== oldStart) {
@@ -1867,7 +2544,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
 
         saveState();
         renderAll();
-        showToast("Profile settings saved.");
+        showToast(t("toast_settings_saved"));
       });
 
       document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -1880,7 +2557,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast("Backup JSON exported.");
+        showToast(t("toast_backup_exported"));
       });
 
       document.getElementById("importJsonBtn").addEventListener("click", () => {
@@ -1904,15 +2581,16 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
             };
             saveState();
             renderAll();
-            showToast("Backup restored successfully!");
+            showToast(t("toast_backup_restored"));
           } catch (err) {
-            showToast("Invalid JSON backup file.");
+            showToast(t("toast_backup_invalid"));
           }
         };
         reader.readAsText(file);
         e.target.value = "";
       });
 
+      // Reset Stats Logic
       function performFullStatsReset() {
         const currentNick = document.getElementById("settingsNickname").value.trim() || state.nickname || "Player";
         const currentApiKey = document.getElementById("settingsApiKey").value.trim() || state.apiKey || "";
@@ -1926,20 +2604,35 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         };
         saveState();
         renderAll();
-        showToast("Статистика сброшена: 1000 ELO, калибровка 0/10.");
+        showToast(t("toast_reset_done"));
       }
 
       document.getElementById("clearHistoryBtn").addEventListener("click", () => {
         if (state.matches.length === 0 && state.elo === 1000 && state.startingElo === 1000) return;
-        if (confirm("Очистить историю матчей и сбросить статистику на 1000 ELO (калибровка 0/10)? Ник и Gemini API Key сохранятся.")) {
+        if (confirm(t("confirm_reset"))) {
           performFullStatsReset();
         }
       });
 
       document.getElementById("resetStatsBtn").addEventListener("click", () => {
-        if (confirm("Вы уверены, что хотите полностью очистить историю матчей и сбросить статистику на 0/10 (1000 ELO)? Ваш никнейм и Gemini API Key сохранятся.")) {
+        if (confirm(t("confirm_reset"))) {
           performFullStatsReset();
         }
+      });
+
+      // Map Stats Tabs (5v5/2v2 vs 1v1 Duel)
+      function syncMapStatsTabs() {
+        document.querySelectorAll("#mapStatsPoolTabs .pool-tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.pool === activeStatsPool);
+        });
+      }
+
+      document.querySelectorAll("#mapStatsPoolTabs .pool-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeStatsPool = btn.dataset.pool;
+          syncMapStatsTabs();
+          renderMapStats();
+        });
       });
 
       // Render ELO Line Chart (SVG)
@@ -1964,7 +2657,9 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         const minVal = Math.min(...points);
         const maxVal = Math.max(...points);
         document.getElementById("chartRangeBadge").textContent =
-          recent.length > 0 ? `Range: ${minVal}–${maxVal}` : `Start: ${state.startingElo}`;
+          recent.length > 0
+            ? t("chart_range", { min: minVal, max: maxVal })
+            : t("chart_start", { elo: state.startingElo });
 
         const w = 640;
         const h = 165;
@@ -2007,10 +2702,13 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         `;
       }
 
-      // Render Per-Map Stats
+      // Render Per-Map Stats (Grouped by activeStatsPool)
       function renderMapStats() {
+        const poolMaps = MAP_POOLS[activeStatsPool] || MAP_POOLS.standard;
+        document.getElementById("mapStatsPoolCountBadge").textContent = t("maps_count", { n: poolMaps.length });
+
         const list = document.getElementById("mapStatsList");
-        list.innerHTML = MAPS.map((mapName) => {
+        list.innerHTML = poolMaps.map((mapName) => {
           const mapMatches = state.matches.filter((m) => m.map === mapName);
           const played = mapMatches.length;
           const wins = mapMatches.filter((m) => m.outcome === "Win").length;
@@ -2040,22 +2738,23 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
       function renderMatchHistory() {
         const list = document.getElementById("matchHistoryList");
         if (state.matches.length === 0) {
-          list.innerHTML = `<div style="text-align: center; color: var(--text-secondary); font-size: 13px; padding: 18px 8px;">No matches recorded yet. Play a match and upload your scoreboard!</div>`;
+          list.innerHTML = `<div style="text-align: center; color: var(--text-secondary); font-size: 13px; padding: 18px 8px;">${t("empty_history")}</div>`;
           return;
         }
 
         list.innerHTML = state.matches.map((m) => {
           const isWin = m.outcome === "Win";
+          const outcomeLabel = isWin ? t("opt_win") : t("opt_loss");
           const delta = Number(m.eloChange) || 0;
           const deltaStr = `${delta >= 0 ? "+" : ""}${delta}`;
-          const d = m.date ? new Date(m.date).toLocaleDateString() : "";
+          const d = m.date ? new Date(m.date).toLocaleDateString(currentLang === "ru" ? "ru-RU" : "en-US") : "";
 
           return `
             <div class="history-item ${isWin ? "win" : "loss"}">
               <div>
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                   <strong style="font-size: 15px;">${m.map || "Unknown"}</strong>
-                  <span class="badge-pill ${isWin ? "win" : "loss"}">${m.outcome} ${m.score || ""}</span>
+                  <span class="badge-pill ${isWin ? "win" : "loss"}">${outcomeLabel} ${m.score || ""}</span>
                   <span class="badge-pill">${m.mode || "5v5"}</span>
                 </div>
                 <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
@@ -2078,7 +2777,6 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         const lvlInfo = getLevelInfo(state.elo);
         const streak = getCurrentWinStreak();
 
-        // Header Badge
         const headerBadge = document.getElementById("headerLevelBadge");
         const profileBadge = document.getElementById("profileLevelBadge");
 
@@ -2100,36 +2798,39 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         // Play Tab Stakes & Calibration Banner
         const calPill = document.getElementById("playCalibrationPill");
         if (calibrating) {
-          calPill.textContent = `Calibration: ${totalMatches}/10`;
+          calPill.textContent = t("calibration_pill", { n: totalMatches });
           document.getElementById("stakeWinText").textContent = "+50 ELO";
           document.getElementById("stakeLossText").textContent = "-50 ELO";
         } else {
-          calPill.textContent = `Skill Level ${lvlInfo.level}`;
+          calPill.textContent = t("skill_level_pill", { lvl: lvlInfo.level });
           document.getElementById("stakeWinText").textContent = "+25 ELO";
           document.getElementById("stakeLossText").textContent = "-25 ELO";
         }
         document.getElementById("stakeStreakText").textContent =
-          streak >= 3 ? `${streak}W (+5 Bonus)` : `${streak}W`;
+          streak >= 3 ? t("streak_bonus_badge", { s: streak }) : `${streak}W`;
 
         // Profile Hero
         document.getElementById("profileNicknameDisplay").textContent = state.nickname;
         document.getElementById("profileEloBig").textContent = state.elo;
 
         if (calibrating) {
-          document.getElementById("profileSubText").textContent = `Calibration: ${totalMatches}/10 Matches • 2x Stakes Active`;
-          document.getElementById("progressLeftLabel").textContent = "Calibration Phase";
-          document.getElementById("progressRightLabel").textContent = `${totalMatches} / 10 Matches`;
+          document.getElementById("profileSubText").textContent = t("cal_subtext", { n: totalMatches });
+          document.getElementById("progressLeftLabel").textContent = t("cal_phase");
+          document.getElementById("progressRightLabel").textContent = t("cal_progress_right", { n: totalMatches });
           document.getElementById("levelProgressBar").style.width = `${(totalMatches / 10) * 100}%`;
         } else {
-          document.getElementById("profileSubText").textContent = `Faceit Skill Level ${lvlInfo.level} • Streak: ${streak}W`;
+          document.getElementById("profileSubText").textContent = t("skill_subtext", {
+            lvl: lvlInfo.level,
+            streak: streak
+          });
           if (lvlInfo.level === 10) {
-            document.getElementById("progressLeftLabel").textContent = "Max Skill Level 10";
+            document.getElementById("progressLeftLabel").textContent = t("max_level_label");
             document.getElementById("progressRightLabel").textContent = `${state.elo} ELO`;
             document.getElementById("levelProgressBar").style.width = "100%";
           } else {
             const rangeSpan = lvlInfo.max - lvlInfo.min + 1;
             const pct = Math.min(100, Math.max(0, ((state.elo - lvlInfo.min) / rangeSpan) * 100));
-            document.getElementById("progressLeftLabel").textContent = `Progress to Level ${lvlInfo.level + 1}`;
+            document.getElementById("progressLeftLabel").textContent = t("progress_to_lvl", { lvl: lvlInfo.level + 1 });
             document.getElementById("progressRightLabel").textContent = `${state.elo} / ${lvlInfo.max + 1} ELO`;
             document.getElementById("levelProgressBar").style.width = `${pct.toFixed(1)}%`;
           }
@@ -2154,6 +2855,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         document.getElementById("settingsNickname").value = state.nickname;
         document.getElementById("settingsStartElo").value = state.startingElo;
         document.getElementById("settingsApiKey").value = state.apiKey;
+        document.getElementById("settingsLanguage").value = currentLang;
 
         updateEloPreviewBox();
         renderEloChart();
@@ -2161,10 +2863,25 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         renderMatchHistory();
       }
 
-      // Initialize
-      initMapSelects();
-      renderAll();
+      // Clean Standalone PWA & Safari Initialization
+      function initApp() {
+        populateUploadMapSelect(selectedMode);
+        syncMapStatsTabs();
+        switchTab("play");
+        applyLanguage();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+
+      window.addEventListener("load", () => {
+        switchTab("play");
+        applyLanguage();
+      });
     })();
   </script>
 </body>
-  </html>
+          </html>s
