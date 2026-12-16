@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FaceChillow" />
   <title>FaceChillow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="512x512" />
   <link id="faviconLink" rel="icon" type="image/png" sizes="512x512" />
   <script>
@@ -142,17 +145,17 @@
   </script>
   <style>
     :root {
-      --bg-primary: #121212;
-      --bg-card: #1E1E1E;
-      --bg-elevated: #282828;
-      --bg-input: #161616;
+      --bg-primary: #101012;
+      --bg-card: #19191D;
+      --bg-elevated: #24242A;
+      --bg-input: #131316;
       --accent: #FF5500;
       --accent-hover: #FF6B22;
       --accent-dim: rgba(255, 85, 0, 0.16);
       --text-primary: #FFFFFF;
-      --text-secondary: #A3A3A3;
-      --text-muted: #6E6E6E;
-      --border: #2E2E2E;
+      --text-secondary: #A6A6B0;
+      --text-muted: #6E6E78;
+      --border: #2B2B32;
       --win: #22C55E;
       --win-dim: rgba(34, 197, 94, 0.16);
       --loss: #EF4444;
@@ -161,6 +164,13 @@
       --radius-md: 10px;
       --radius-sm: 7px;
       --nav-height: 64px;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[lang="ru"] {
+      --font-body: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Unbounded", "Manrope", "Inter", sans-serif;
     }
 
     * {
@@ -184,21 +194,36 @@
       overflow-x: hidden;
       background-color: var(--bg-primary);
       color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      line-height: 1.45;
+      font-family: var(--font-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
       display: flex;
       flex-direction: column;
     }
 
-    /* Header (Compact & Non-overlapping on narrow mobile screens) */
+    .header-elo,
+    .stake-item-val,
+    .stat-box-val,
+    .elo-breakdown strong,
+    .elo-breakdown-total span,
+    .modal-timer,
+    #profileEloBig {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
     .top-header {
       position: sticky;
       top: 0;
       z-index: 40;
       width: 100%;
-      background-color: #161616;
+      background-color: rgba(20, 20, 24, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 8px 10px;
       display: flex;
@@ -210,7 +235,7 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -227,11 +252,13 @@
       color: #fff;
       letter-spacing: -0.5px;
       flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(255, 85, 0, 0.35);
     }
 
     .brand-title {
+      font-family: "Inter", sans-serif;
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: -0.3px;
       color: var(--text-primary);
       white-space: nowrap;
@@ -254,18 +281,23 @@
       border: 1px solid var(--border);
       color: var(--text-primary);
       border-radius: 999px;
-      padding: 4px 8px;
+      padding: 4px 9px;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.3px;
       cursor: pointer;
       white-space: nowrap;
-      min-height: 26px;
+      min-height: 28px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .lang-toggle-btn:hover {
+      border-color: var(--accent);
     }
 
     .lang-toggle-btn span.active-lang {
@@ -275,15 +307,32 @@
     .header-pill {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 2px 8px 2px 4px;
+      padding: 3px 10px 3px 4px;
       font-size: 11px;
       font-weight: 700;
       min-width: 0;
-      max-width: 155px;
+      max-width: 175px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .header-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .header-avatar {
+      width: 22px;
+      height: 22px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      flex-shrink: 0;
+      background: var(--bg-elevated);
     }
 
     .header-pill .level-badge.sm {
@@ -325,14 +374,14 @@
         font-size: 17px;
       }
       .lang-toggle-btn {
-        padding: 5px 10px;
+        padding: 5px 11px;
         font-size: 11px;
-        min-height: 28px;
+        min-height: 30px;
       }
       .header-pill {
-        padding: 3px 10px 3px 5px;
+        padding: 3px 11px 3px 5px;
         font-size: 12px;
-        max-width: 185px;
+        max-width: 215px;
       }
     }
 
@@ -340,32 +389,37 @@
     .desktop-nav {
       display: none;
       gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
     .desktop-nav button {
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-secondary);
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      font-weight: 700;
+      padding: 7px 18px;
+      border-radius: 7px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .desktop-nav button:hover {
       color: var(--text-primary);
-      background: var(--bg-card);
+      background: rgba(255, 255, 255, 0.04);
     }
 
     .desktop-nav button.active {
       color: #fff;
       background: var(--accent);
-      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(255, 85, 0, 0.35);
     }
 
-    /* Mobile Bottom Nav - Fixed for iOS PWA Standalone */
+    /* Mobile Bottom Nav */
     .mobile-nav {
       position: fixed;
       left: 0;
@@ -373,7 +427,7 @@
       bottom: 0;
       width: 100%;
       z-index: 50;
-      background-color: #161616;
+      background-color: #161619;
       border-top: 1px solid var(--border);
       display: flex;
       align-items: stretch;
@@ -396,6 +450,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      font-family: var(--font-body);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -426,18 +481,6 @@
       border-radius: 0 0 4px 4px;
     }
 
-    @media (min-width: 768px) {
-      body {
-        padding-bottom: 40px;
-      }
-      .mobile-nav {
-        display: none;
-      }
-      .desktop-nav {
-        display: flex;
-      }
-    }
-
     /* Main Container */
     .container {
       width: 100%;
@@ -461,6 +504,13 @@
       display: flex;
     }
 
+    .profile-desktop-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
     /* Cards & Typography */
     .card {
       background-color: var(--bg-card);
@@ -476,22 +526,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
     .card-title {
-      font-size: 15px;
+      font-family: var(--font-display);
+      font-size: 14px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       color: var(--text-primary);
+    }
+
+    html[lang="ru"] .card-title {
+      font-size: 13px;
+      letter-spacing: 0.2px;
     }
 
     .badge-pill {
       font-size: 11px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
@@ -523,11 +579,12 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
+      font-family: "Inter", sans-serif;
       font-weight: 900;
       font-size: 15px;
       border: 2px solid currentColor;
       flex-shrink: 0;
-      background: #141414;
+      background: #141417;
     }
 
     .level-badge.sm {
@@ -555,12 +612,13 @@
       padding: 12px 16px;
       border-radius: var(--radius-md);
       border: 1px solid transparent;
+      font-family: var(--font-body);
       font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.35px;
       text-transform: uppercase;
       cursor: pointer;
-      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
 
     .btn:active:not(:disabled) {
@@ -573,17 +631,23 @@
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, #FF5500, #FF6E1F);
       color: #fff;
+      box-shadow: 0 4px 16px rgba(255, 85, 0, 0.25);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: linear-gradient(135deg, #FF661A, #FF7F38);
+      box-shadow: 0 6px 20px rgba(255, 85, 0, 0.38);
     }
 
     .btn-success {
       background: var(--win);
       color: #07190D;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #2AD167;
     }
 
     .btn-secondary {
@@ -592,10 +656,19 @@
       border-color: var(--border);
     }
 
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #42424D;
+      background: #2C2C34;
+    }
+
     .btn-danger {
       background: var(--loss-dim);
       color: var(--loss);
       border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.24);
     }
 
     .btn-danger-solid {
@@ -610,7 +683,7 @@
 
     .btn-sm {
       min-height: 36px;
-      padding: 7px 12px;
+      padding: 7px 13px;
       font-size: 12px;
       width: auto;
     }
@@ -629,11 +702,17 @@
       border-radius: var(--radius-md);
       padding: 12px 8px;
       color: var(--text-secondary);
+      font-family: var(--font-body);
       font-weight: 800;
       font-size: 15px;
       cursor: pointer;
       text-align: center;
       transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: #3E3E48;
+      color: #fff;
     }
 
     .mode-btn span {
@@ -672,6 +751,8 @@
       text-transform: uppercase;
       color: var(--text-secondary);
       margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .pool-chips {
@@ -684,7 +765,7 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 9px;
+      padding: 4px 10px;
       font-size: 12px;
       font-weight: 700;
       color: var(--text-primary);
@@ -776,7 +857,7 @@
       position: relative;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
-      background: linear-gradient(145deg, #242424, #171717);
+      background: linear-gradient(145deg, #24242A, #17171B);
       padding: 16px 12px;
       min-height: 78px;
       display: flex;
@@ -789,6 +870,7 @@
 
     .map-card:hover:not(.banned):not(.locked) {
       border-color: var(--accent);
+      transform: translateY(-1px);
     }
 
     .map-card-name {
@@ -807,8 +889,8 @@
 
     .map-card.banned {
       opacity: 0.42;
-      border-color: #2A2A2A;
-      background: #141414;
+      border-color: #2A2A30;
+      background: #141417;
       cursor: not-allowed;
     }
 
@@ -838,7 +920,7 @@
 
     /* Upload & Form Elements */
     .upload-zone {
-      border: 2px dashed #3A3A3A;
+      border: 2px dashed #3A3A44;
       background: var(--bg-input);
       border-radius: var(--radius-lg);
       padding: 24px 16px;
@@ -848,11 +930,12 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .upload-zone:hover {
       border-color: var(--accent);
+      background: rgba(255, 85, 0, 0.04);
     }
 
     .preview-img {
@@ -861,7 +944,7 @@
       object-fit: contain;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
-      background: #0D0D0D;
+      background: #0D0D10;
       margin-top: 12px;
       display: none;
     }
@@ -892,7 +975,7 @@
     }
 
     .field-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-secondary);
       text-transform: uppercase;
@@ -908,9 +991,11 @@
       border-radius: var(--radius-sm);
       padding: 0 12px;
       color: var(--text-primary);
-      font-size: 15px;
+      font-family: var(--font-body);
+      font-size: 14.5px;
       font-weight: 600;
       outline: none;
+      transition: border-color 0.15s ease;
     }
 
     input:focus, select:focus {
@@ -948,32 +1033,121 @@
       color: var(--text-primary);
     }
 
-    /* Profile Hero & Progress */
+    /* Profile Hero & 1:1 Avatar System */
     .profile-hero {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
     .profile-identity {
       display: flex;
       align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .avatar-upload-trigger {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      background: var(--bg-input);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 18px rgba(255, 85, 0, 0.22);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .avatar-upload-trigger:hover {
+      transform: scale(1.03);
+      border-color: #FF8033;
+    }
+
+    .avatar-upload-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-edit-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(16, 16, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .avatar-settings-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-settings-left {
+      display: flex;
+      align-items: center;
       gap: 12px;
       min-width: 0;
     }
 
+    .avatar-settings-preview {
+      width: 54px;
+      height: 54px;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+
+    .avatar-settings-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .profile-name {
+      font-family: var(--font-display);
       font-size: 20px;
-      font-weight: 900;
+      font-weight: 800;
       word-break: break-word;
+      line-height: 1.25;
+    }
+
+    html[lang="ru"] .profile-name {
+      font-size: 18px;
     }
 
     .profile-sub {
       font-size: 13px;
       color: var(--text-secondary);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .progress-wrap {
@@ -1016,12 +1190,12 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px 8px;
+      padding: 12px 8px;
       text-align: center;
     }
 
     .stat-box-val {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 900;
     }
 
@@ -1031,6 +1205,86 @@
       font-weight: 700;
       text-transform: uppercase;
       margin-top: 2px;
+    }
+
+    /* API Guide Accordion */
+    .api-guide-details {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .api-guide-details[open] {
+      border-color: rgba(255, 85, 0, 0.5);
+    }
+
+    .api-guide-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    .api-guide-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .api-guide-summary span.guide-accent {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .api-guide-steps {
+      margin: 10px 0 0 18px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .api-guide-steps a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .api-guide-steps a:hover {
+      text-decoration: underline;
+    }
+
+    .api-guide-steps code {
+      background: var(--bg-elevated);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .guide-link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px 0;
+      display: block;
+      margin: 8px auto 0;
     }
 
     /* Map Stats Tabs & Table */
@@ -1050,6 +1304,7 @@
       border: none;
       border-radius: var(--radius-sm);
       padding: 8px 10px;
+      font-family: var(--font-body);
       font-size: 12px;
       font-weight: 800;
       color: var(--text-secondary);
@@ -1129,12 +1384,14 @@
       gap: 10px;
     }
 
-    /* Modal Popup (Faceit ACCEPT) */
+    /* Modal Popup (Faceit ACCEPT & 1:1 Avatar Cropper) */
     .modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 100;
       background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1148,7 +1405,7 @@
     .modal-card {
       width: 100%;
       max-width: 390px;
-      background: #1B1B1B;
+      background: #1B1B20;
       border: 2px solid var(--accent);
       border-radius: 16px;
       padding: 24px 20px;
@@ -1163,8 +1420,48 @@
       font-size: 38px;
       font-weight: 900;
       color: var(--accent);
-      font-variant-numeric: tabular-nums;
       line-height: 1;
+    }
+
+    .cropper-stage {
+      width: 240px;
+      height: 240px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      background: #0D0D10;
+      position: relative;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .cropper-stage:active {
+      cursor: grabbing;
+    }
+
+    .cropper-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cropper-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .cropper-controls input[type="range"] {
+      height: 28px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
     /* Toast */
@@ -1173,30 +1470,25 @@
       left: 50%;
       bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 14px);
       transform: translateX(-50%) translateY(20px);
-      background: #262626;
+      background: #26262E;
       color: #fff;
       border: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 90;
+      z-index: 120;
       max-width: calc(100vw - 32px);
       text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
-    }
-
-    @media (min-width: 768px) {
-      .toast {
-        bottom: 24px;
-      }
     }
 
     .chart-container {
@@ -1215,6 +1507,87 @@
 
     .hidden {
       display: none !important;
+    }
+
+    /* Desktop Enhancements */
+    @media (min-width: 768px) {
+      body {
+        background-image:
+          radial-gradient(circle at 15% 0%, rgba(255, 85, 0, 0.08), transparent 36%),
+          radial-gradient(circle at 85% 10%, rgba(255, 85, 0, 0.05), transparent 32%);
+        padding-bottom: 52px;
+      }
+      .top-header {
+        padding: 12px 28px;
+      }
+      .brand-title {
+        font-size: 19px;
+        letter-spacing: -0.4px;
+      }
+      .mobile-nav {
+        display: none;
+      }
+      .desktop-nav {
+        display: flex;
+      }
+      .container {
+        max-width: 1040px;
+        padding: 26px 24px;
+        gap: 20px;
+      }
+      .card {
+        padding: 22px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .card:hover {
+        border-color: #3A3A44;
+      }
+      .card-title {
+        font-size: 15px;
+        letter-spacing: 0.6px;
+      }
+      html[lang="ru"] .card-title {
+        font-size: 14px;
+        letter-spacing: 0.25px;
+      }
+      .stat-box {
+        padding: 14px 10px;
+      }
+      .stat-box-val {
+        font-size: 22px;
+      }
+      .profile-name {
+        font-size: 23px;
+      }
+      html[lang="ru"] .profile-name {
+        font-size: 20px;
+      }
+      .toast {
+        bottom: 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        max-width: 1100px;
+      }
+      #tab-upload.active {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr;
+        align-items: start;
+        gap: 20px;
+      }
+      .profile-desktop-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+      .profile-desktop-grid > .card {
+        height: 100%;
+      }
     }
   </style>
 </head>
@@ -1238,7 +1611,8 @@
         <span id="langOptEn" class="active-lang">EN</span><span>/</span><span id="langOptRu">RU</span>
       </button>
 
-      <div class="header-pill">
+      <div class="header-pill" id="headerProfilePill" title="Open Profile">
+        <img id="headerAvatarImg" class="header-avatar hidden" alt="Avatar" />
         <span id="headerLevelBadge" class="level-badge sm lvl-4">4</span>
         <span id="headerNickname">Player</span>
         <span class="header-elo" id="headerElo">1000 ELO</span>
@@ -1342,7 +1716,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title" data-i18n="ai_scanner">AI Scoreboard Scanner</div>
-          <span class="badge-pill orange">Gemini 2.5 Flash</span>
+          <span class="badge-pill orange">Gemini Flash</span>
         </div>
 
         <label class="upload-zone" for="screenshotInput">
@@ -1362,6 +1736,7 @@
           <button type="button" class="btn btn-secondary" id="manualToggleBtn" data-i18n="manual_entry">Manual Entry</button>
         </div>
         <div id="scanStatusMsg" style="font-size: 13px; color: var(--text-secondary); margin-top: 8px; text-align: center;"></div>
+        <button type="button" class="guide-link-btn" id="jumpToApiGuideBtn" data-i18n="how_to_get_key">How to get a Gemini API key?</button>
       </div>
 
       <!-- Confirmation & ELO Calculation Card -->
@@ -1416,8 +1791,7 @@
             </div>
           </div>
 
-          <!-- Dynamic ELO Breakdown -->
-          <div class="elo-breakdown" id="eloBreakdownBox">
+          <div class="elo-breakdown">
             <div class="elo-breakdown-row">
               <span data-i18n="match_kd_ratio">Match K/D Ratio:</span>
               <strong id="calcKdDisplay" style="color: #fff;">1.50</strong>
@@ -1440,7 +1814,7 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-success" id="confirmSaveMatchBtn" data-i18n="confirm_update_elo">Confirm &amp; Update ELO</button>
+          <button type="button" class="btn btn-primary" id="confirmSaveMatchBtn" data-i18n="confirm_update_elo">Confirm &amp; Update ELO</button>
         </div>
       </div>
     </section>
@@ -1451,6 +1825,15 @@
       <div class="card">
         <div class="profile-hero">
           <div class="profile-identity">
+            <button type="button" class="avatar-upload-trigger" id="heroAvatarBtn" title="Upload 1:1 Avatar">
+              <img id="profileAvatarImg" alt="Profile Avatar" />
+              <span class="avatar-edit-badge" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </span>
+            </button>
             <div id="profileLevelBadge" class="level-badge lvl-cal">?</div>
             <div>
               <div class="profile-name" id="profileNicknameDisplay">Player</div>
@@ -1458,7 +1841,7 @@
             </div>
           </div>
           <div style="text-align: right;">
-            <div style="font-size: 22px; font-weight: 900; color: var(--accent);" id="profileEloBig">1000</div>
+            <div style="font-size: 24px; font-weight: 900; color: var(--accent);" id="profileEloBig">1000</div>
             <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;" data-i18n="current_elo">Current ELO</div>
           </div>
         </div>
@@ -1489,34 +1872,37 @@
         </div>
       </div>
 
-      <!-- ELO History Chart Card -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title" data-i18n="elo_progression">ELO Progression (Last 20)</div>
-          <span class="badge-pill" id="chartRangeBadge">Start: 1000</span>
-        </div>
-        <div class="chart-container" id="eloChartWrap"></div>
-      </div>
-
-      <!-- Map Statistics Breakdown Card -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title" data-i18n="map_statistics">Map Statistics</div>
-          <span class="badge-pill" id="mapStatsPoolCountBadge">7 Maps</span>
+      <!-- ELO History Chart & Map Statistics Desktop Grid -->
+      <div class="profile-desktop-grid">
+        <!-- ELO History Chart Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="elo_progression">ELO Progression (Last 20)</div>
+            <span class="badge-pill" id="chartRangeBadge">Start: 1000</span>
+          </div>
+          <div class="chart-container" id="eloChartWrap"></div>
         </div>
 
-        <div class="pool-tabs" id="mapStatsPoolTabs">
-          <button type="button" class="pool-tab-btn active" data-pool="standard" data-i18n="pool_tab_standard">Competitive / Allies</button>
-          <button type="button" class="pool-tab-btn" data-pool="duel" data-i18n="pool_tab_duel">1v1 Duel Maps</button>
-        </div>
+        <!-- Map Statistics Breakdown Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="map_statistics">Map Statistics</div>
+            <span class="badge-pill" id="mapStatsPoolCountBadge">7 Maps</span>
+          </div>
 
-        <div class="map-stat-row map-stat-header">
-          <span data-i18n="col_map">Map</span>
-          <span style="text-align: center;" data-i18n="col_played">Played</span>
-          <span style="text-align: center;" data-i18n="col_win_pct">Win %</span>
-          <span style="text-align: right;" data-i18n="col_avg_kd">Avg K/D</span>
+          <div class="pool-tabs" id="mapStatsPoolTabs">
+            <button type="button" class="pool-tab-btn active" data-pool="standard" data-i18n="pool_tab_standard">Competitive / Allies</button>
+            <button type="button" class="pool-tab-btn" data-pool="duel" data-i18n="pool_tab_duel">1v1 Duel Maps</button>
+          </div>
+
+          <div class="map-stat-row map-stat-header">
+            <span data-i18n="col_map">Map</span>
+            <span style="text-align: center;" data-i18n="col_played">Played</span>
+            <span style="text-align: center;" data-i18n="col_win_pct">Win %</span>
+            <span style="text-align: right;" data-i18n="col_avg_kd">Avg K/D</span>
+          </div>
+          <div class="map-stats-list" id="mapStatsList"></div>
         </div>
-        <div class="map-stats-list" id="mapStatsList"></div>
       </div>
 
       <!-- Settings & Backup Card -->
@@ -1525,6 +1911,22 @@
           <div class="card-title" data-i18n="profile_settings">Profile Settings &amp; Backup</div>
         </div>
         <div class="form-grid">
+          <!-- 1:1 Avatar Upload Control -->
+          <div class="avatar-settings-box">
+            <div class="avatar-settings-left">
+              <img id="settingsAvatarPreview" class="avatar-settings-preview" alt="Avatar Preview" />
+              <div>
+                <div style="font-size: 13px; font-weight: 800;" data-i18n="avatar_title">Profile Avatar (1:1 Square)</div>
+                <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="avatar_hint">Auto-cropped 1:1 &bull; Saved locally</div>
+              </div>
+            </div>
+            <div class="avatar-settings-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="uploadAvatarBtn" data-i18n="avatar_upload_btn">Upload Icon</button>
+              <button type="button" class="btn btn-danger btn-sm hidden" id="removeAvatarBtn" data-i18n="avatar_remove_btn">Remove</button>
+              <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
+            </div>
+          </div>
+
           <div class="form-row-2">
             <div class="field-group">
               <label class="field-label" for="settingsNickname" data-i18n="label_nickname">In-Game Nickname</label>
@@ -1550,6 +1952,15 @@
             </div>
           </div>
 
+          <!-- API Key Connection Guide -->
+          <details class="api-guide-details" id="apiKeyGuideDetails">
+            <summary class="api-guide-summary">
+              <span data-i18n="api_guide_title">How to get &amp; connect a Gemini API Key</span>
+              <span class="guide-accent" data-i18n="api_guide_toggle">Guide ▾</span>
+            </summary>
+            <ol class="api-guide-steps" id="apiGuideStepsList"></ol>
+          </details>
+
           <button type="button" class="btn btn-primary" id="saveSettingsBtn" data-i18n="save_settings">Save Profile Settings</button>
 
           <div class="form-row-2">
@@ -1572,7 +1983,7 @@
       <!-- Bottom Reset Stats Button -->
       <div class="reset-footer-box">
         <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="reset_desc">
-          Reset all match history, map stats, win streaks, ELO (to 1000), and calibration (to 0/10). Your nickname, language, and Gemini API Key will be preserved.
+          Reset all match history, map stats, win streaks, ELO (to 1000), and calibration (to 0/10). Your nickname, avatar, language, and Gemini API Key will be preserved.
         </div>
         <button type="button" class="btn btn-danger-solid" id="resetStatsBtn" data-i18n="reset_stats_btn">Reset Stats</button>
       </div>
@@ -1613,6 +2024,27 @@
       <div style="font-size: 13px; color: var(--text-secondary);" id="modalMatchInfo">5v5 Competitive &bull; StandChillow</div>
       <div class="modal-timer" id="acceptCountdown">15</div>
       <button type="button" class="btn btn-success" id="acceptMatchBtn" style="font-size: 16px; min-height: 52px;" data-i18n="accept_btn">ACCEPT</button>
+    </div>
+  </div>
+
+  <!-- 1:1 Avatar Cropper Modal -->
+  <div class="modal-overlay" id="avatarCropModal">
+    <div class="modal-card">
+      <div class="badge-pill orange" style="align-self: center;">1:1</div>
+      <div style="font-size: 18px; font-weight: 900;" data-i18n="crop_modal_title">Crop Profile Icon (1:1)</div>
+      <div style="font-size: 12px; color: var(--text-secondary);" data-i18n="crop_modal_hint">Drag image to position &amp; adjust zoom</div>
+      <div class="cropper-stage" id="cropperStage">
+        <canvas id="cropperCanvas" width="256" height="256"></canvas>
+      </div>
+      <div class="cropper-controls">
+        <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">1x</span>
+        <input type="range" id="cropZoomSlider" min="1" max="3" step="0.02" value="1" />
+        <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">3x</span>
+      </div>
+      <div class="form-row-2">
+        <button type="button" class="btn btn-secondary" id="cancelCropBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveCropBtn" data-i18n="crop_save_btn">Save Icon</button>
+      </div>
     </div>
   </div>
 
@@ -1732,6 +2164,15 @@
           col_win_pct: "Win %",
           col_avg_kd: "Avg K/D",
           profile_settings: "Profile Settings & Backup",
+          avatar_title: "Profile Icon (1:1 Square)",
+          avatar_hint: "1:1 crop & resize • Saved locally",
+          avatar_upload_btn: "Upload Icon",
+          avatar_remove_btn: "Remove",
+          crop_modal_title: "Crop Profile Icon (1:1)",
+          crop_modal_hint: "Drag image to position & adjust zoom",
+          crop_save_btn: "Save Icon",
+          toast_avatar_saved: "Profile icon updated (1:1)!",
+          toast_avatar_removed: "Profile icon removed.",
           label_nickname: "In-Game Nickname",
           label_start_elo: "Starting ELO",
           label_language: "Language / Язык",
@@ -1742,9 +2183,9 @@
           match_history: "Match History",
           clear_btn: "Clear",
           empty_history: "No matches recorded yet. Play a match and upload your scoreboard!",
-          reset_desc: "Reset all match history, map stats, win streaks, ELO (to 1000), and calibration (to 0/10). Your nickname, language, and Gemini API Key will be preserved.",
+          reset_desc: "Reset all match history, map stats, win streaks, ELO (to 1000), and calibration (to 0/10). Your nickname, icon, language, and Gemini API Key will be preserved.",
           reset_stats_btn: "Reset Stats",
-          confirm_reset: "Are you sure you want to clear all match history and reset your stats to 1000 ELO (Calibration 0/10)? Your nickname, language, and Gemini API Key will be kept.",
+          confirm_reset: "Are you sure you want to clear all match history and reset your stats to 1000 ELO (Calibration 0/10)? Your nickname, icon, language, and Gemini API Key will be kept.",
           toast_reset_done: "Stats reset: 1000 ELO, Calibration 0/10.",
           toast_match_missed: "Match missed: You did not accept in time.",
           toast_select_shot: "Please select a screenshot first.",
@@ -1762,7 +2203,17 @@
           toast_backup_restored: "Backup restored successfully!",
           toast_backup_invalid: "Invalid JSON backup file.",
           toast_storage_full: "Storage full or restricted.",
-          streak_bonus_badge: "{s}W (+5 Bonus)"
+          streak_bonus_badge: "{s}W (+5 Bonus)",
+          how_to_get_key: "How to get a Gemini API key?",
+          api_guide_title: "How to get & connect a Gemini API Key",
+          api_guide_toggle: "Guide ▾",
+          api_guide_steps_html: `
+            <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio (aistudio.google.com/apikey)</a>.</li>
+            <li>Sign in with your Google account and click <strong>Create API key</strong>.</li>
+            <li>Copy the generated key (starts with <code>AIzaSy...</code> or <code>AQ....</code>).</li>
+            <li>Paste it into the <strong>Gemini API Key (Local)</strong> field above and tap <strong>Save Profile Settings</strong>.</li>
+            <li>Your key is stored only in your browser (<code>localStorage</code>) and is sent only directly to Google APIs.</li>
+          `
         },
         ru: {
           nav_play: "Играть",
@@ -1851,6 +2302,15 @@
           col_win_pct: "Побед %",
           col_avg_kd: "Ср. K/D",
           profile_settings: "Настройки профиля и бэкап",
+          avatar_title: "Иконка профиля (квадрат 1:1)",
+          avatar_hint: "Обрезка 1:1 и сжатие • Хранится локально",
+          avatar_upload_btn: "Загрузить иконку",
+          avatar_remove_btn: "Удалить",
+          crop_modal_title: "Обрезка иконки (1:1)",
+          crop_modal_hint: "Перетащите фото и настройте масштаб",
+          crop_save_btn: "Сохранить",
+          toast_avatar_saved: "Иконка профиля 1:1 обновлена!",
+          toast_avatar_removed: "Иконка профиля удалена.",
           label_nickname: "Игровой никнейм",
           label_start_elo: "Начальный ELO",
           label_language: "Язык / Language",
@@ -1861,9 +2321,9 @@
           match_history: "История матчей",
           clear_btn: "Очистить",
           empty_history: "Матчей пока нет. Сыграйте матч и загрузите скриншот счёта!",
-          reset_desc: "Полный сброс истории матчей, статистики карт, серий побед, ELO (до 1000) и калибровки (до 0/10). Никнейм, язык и Gemini API Key сохранятся.",
+          reset_desc: "Полный сброс истории матчей, статистики карт, серий побед, ELO (до 1000) и калибровки (до 0/10). Никнейм, иконка, язык и Gemini API Key сохранятся.",
           reset_stats_btn: "Сбросить статистику",
-          confirm_reset: "Вы уверены, что хотите полностью очистить историю матчей и сбросить статистику на 1000 ELO (калибровка 0/10)? Ваш никнейм, язык и Gemini API Key сохранятся.",
+          confirm_reset: "Вы уверены, что хотите полностью очистить историю матчей и сбросить статистику на 1000 ELO (калибровка 0/10)? Ваш никнейм, иконка, язык и Gemini API Key сохранятся.",
           toast_reset_done: "Статистика сброшена: 1000 ELO, калибровка 0/10.",
           toast_match_missed: "Матч пропущен: вы не успели нажать Принять.",
           toast_select_shot: "Сначала выберите скриншот.",
@@ -1881,12 +2341,23 @@
           toast_backup_restored: "Резервная копия восстановлена!",
           toast_backup_invalid: "Неверный формат JSON-файла.",
           toast_storage_full: "Хранилище переполнено или недоступно.",
-          streak_bonus_badge: "{s}W (+5 бонус)"
+          streak_bonus_badge: "{s}W (+5 бонус)",
+          how_to_get_key: "Как получить API-ключ Gemini?",
+          api_guide_title: "Инструкция по подключению API-ключа Gemini",
+          api_guide_toggle: "Открыть ▾",
+          api_guide_steps_html: `
+            <li>Откройте <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio (aistudio.google.com/apikey)</a>.</li>
+            <li>Войдите через Google-аккаунт и нажмите <strong>«Create API key»</strong> (Создать API-ключ).</li>
+            <li>Скопируйте созданный ключ (формат <code>AIzaSy...</code> или <code>AQ....</code>).</li>
+            <li>Вставьте его в поле <strong>«Gemini API Key (локально)»</strong> выше и нажмите <strong>«Сохранить настройки»</strong>.</li>
+            <li>Ключ хранится только в вашем браузере (<code>localStorage</code>) и никуда не передаётся, кроме прямых запросов к API Google.</li>
+          `
         }
       };
 
       const defaultState = {
         nickname: "Player",
+        avatar: "",
         startingElo: 1000,
         elo: 1000,
         apiKey: "",
@@ -1896,8 +2367,8 @@
       let currentLang = loadLang();
       let state = loadState();
       let selectedMode = "5v5";
-      let activeStatsPool = "standard"; // "standard" | "duel"
-      let entrySourceState = "ready"; // "ready" | "manual" | "ai"
+      let activeStatsPool = "standard";
+      let entrySourceState = "ready";
       let searchTimeout = null;
       let acceptInterval = null;
       let acceptSeconds = 15;
@@ -1910,6 +2381,32 @@
       };
       let uploadedImageBase64 = null;
       let uploadedImageMime = "image/jpeg";
+
+      // 1:1 Avatar Cropper State
+      let cropState = {
+        img: null,
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        dragging: false,
+        startX: 0,
+        startY: 0
+      };
+
+      function generateDefaultAvatarSvg(nickname) {
+        const letter = (nickname || "P").trim().charAt(0).toUpperCase() || "P";
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF6A1A"/>
+              <stop offset="100%" stop-color="#C83A00"/>
+            </linearGradient>
+          </defs>
+          <rect width="128" height="128" fill="url(#g)"/>
+          <text x="64" y="82" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="60" font-weight="900">${letter}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
 
       function loadLang() {
         try {
@@ -1953,6 +2450,7 @@
           const parsed = JSON.parse(raw);
           return {
             nickname: typeof parsed.nickname === "string" && parsed.nickname.trim() ? parsed.nickname : "Player",
+            avatar: typeof parsed.avatar === "string" ? parsed.avatar : "",
             startingElo: Number.isFinite(Number(parsed.startingElo)) ? Number(parsed.startingElo) : 1000,
             elo: Number.isFinite(Number(parsed.elo)) ? Number(parsed.elo) : 1000,
             apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
@@ -2079,6 +2577,36 @@
         } catch (e) {}
       }
 
+      function updateEntrySourceBadge() {
+        const badge = document.getElementById("entrySourceBadge");
+        if (!badge) return;
+        if (entrySourceState === "ai") {
+          badge.textContent = t("source_ai");
+          badge.className = "badge-pill orange";
+        } else if (entrySourceState === "manual") {
+          badge.textContent = t("source_manual");
+          badge.className = "badge-pill";
+        } else {
+          badge.textContent = t("source_manual_ready");
+          badge.className = "badge-pill";
+        }
+      }
+
+      function updateMatchReadyTexts(mapName) {
+        document.getElementById("readyMapBadge").textContent = mapName;
+        document.getElementById("readyDescParagraph").innerHTML = t("ready_desc", {
+          map: mapName,
+          mode: selectedMode
+        });
+      }
+
+      function showMatchReady(mapName) {
+        updateMatchReadyTexts(mapName);
+        document.getElementById("matchReadyCard").classList.remove("hidden");
+        document.getElementById("matchModeSelect").value = selectedMode;
+        populateUploadMapSelect(selectedMode, mapName);
+      }
+
       // Apply Translations across static & dynamic nodes
       function applyLanguage() {
         document.documentElement.lang = currentLang;
@@ -2091,6 +2619,11 @@
           const key = el.getAttribute("data-i18n");
           el.textContent = t(key);
         });
+
+        const guideList = document.getElementById("apiGuideStepsList");
+        if (guideList) {
+          guideList.innerHTML = t("api_guide_steps_html");
+        }
 
         updateEntrySourceBadge();
         renderActivePoolPreview();
@@ -2131,6 +2664,8 @@
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
+      document.getElementById("headerProfilePill").addEventListener("click", () => switchTab("profile"));
+
       // Populate Upload Map Dropdown dynamically based on selected mode
       function populateUploadMapSelect(mode, preferredMap = null) {
         const sel = document.getElementById("matchMapSelect");
@@ -2161,11 +2696,9 @@
           btn.classList.add("active");
           selectedMode = btn.dataset.mode;
 
-          // Sync upload mode & map pool
           document.getElementById("matchModeSelect").value = selectedMode;
           populateUploadMapSelect(selectedMode);
 
-          // Sync profile map stats tab
           activeStatsPool = selectedMode === "1v1" ? "duel" : "standard";
           syncMapStatsTabs();
           renderMapStats();
@@ -2174,7 +2707,6 @@
         });
       });
 
-      // Upload Mode Select change -> switch map dropdown pool
       document.getElementById("matchModeSelect").addEventListener("change", (e) => {
         const modeVal = e.target.value;
         populateUploadMapSelect(modeVal);
@@ -2206,6 +2738,17 @@
         clearTimeout(searchTimeout);
         document.getElementById("searchingBox").classList.remove("active");
         document.getElementById("findMatchBtn").classList.remove("hidden");
+      });
+
+      document.getElementById("goToUploadBtn").addEventListener("click", () => {
+        switchTab("upload");
+      });
+
+      document.getElementById("resetLobbyBtn").addEventListener("click", () => {
+        document.getElementById("vetoCard").classList.add("hidden");
+        document.getElementById("matchReadyCard").classList.add("hidden");
+        vetoState.active = false;
+        vetoState.pickedMap = null;
       });
 
       // Faceit ACCEPT Modal
@@ -2240,7 +2783,7 @@
         startVeto();
       });
 
-      // Interactive Map Veto (mode-specific pool)
+      // Interactive Map Veto
       function startVeto() {
         const pool = getPoolForMode(selectedMode);
         vetoState = {
@@ -2337,44 +2880,10 @@
         }, 550);
       }
 
-      function updateMatchReadyTexts(mapName) {
-        document.getElementById("readyMapBadge").textContent = mapName;
-        document.getElementById("readyDescParagraph").innerHTML = t("ready_desc", {
-          map: mapName,
-          mode: selectedMode
-        });
-      }
-
-      function showMatchReady(mapName) {
-        const readyCard = document.getElementById("matchReadyCard");
-        updateMatchReadyTexts(mapName);
-        readyCard.classList.remove("hidden");
-
-        document.getElementById("matchModeSelect").value = selectedMode;
-        populateUploadMapSelect(selectedMode, mapName);
-        playClickTone(620);
-      }
-
-      document.getElementById("goToUploadBtn").addEventListener("click", () => {
-        switchTab("upload");
-      });
-
-      document.getElementById("resetLobbyBtn").addEventListener("click", () => {
-        document.getElementById("vetoCard").classList.add("hidden");
-        document.getElementById("matchReadyCard").classList.add("hidden");
-      });
-
-      // Upload & AI Scoreboard Scanner
+      // Screenshot Upload & AI Scoreboard Scanner
       const screenshotInput = document.getElementById("screenshotInput");
-      const previewImg = document.getElementById("screenshotPreview");
+      const screenshotPreview = document.getElementById("screenshotPreview");
       const scanAiBtn = document.getElementById("scanAiBtn");
-
-      function updateEntrySourceBadge() {
-        const el = document.getElementById("entrySourceBadge");
-        if (entrySourceState === "ai") el.textContent = t("source_ai");
-        else if (entrySourceState === "manual") el.textContent = t("source_manual");
-        else el.textContent = t("source_manual_ready");
-      }
 
       screenshotInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
@@ -2382,21 +2891,14 @@
         uploadedImageMime = file.type || "image/jpeg";
         const reader = new FileReader();
         reader.onload = () => {
-          const result = reader.result;
-          previewImg.src = result;
-          previewImg.style.display = "block";
-          uploadedImageBase64 = result.split(",")[1];
-          scanAiBtn.disabled = false;
+          const dataUrl = reader.result;
+          screenshotPreview.src = dataUrl;
+          screenshotPreview.style.display = "block";
+          uploadedImageBase64 = String(dataUrl).split(",")[1] || "";
+          scanAiBtn.disabled = !uploadedImageBase64;
           document.getElementById("scanStatusMsg").textContent = t("toast_scan_ready");
         };
         reader.readAsDataURL(file);
-      });
-
-      document.getElementById("manualToggleBtn").addEventListener("click", () => {
-        entrySourceState = "manual";
-        updateEntrySourceBadge();
-        document.getElementById("confirmMatchCard").scrollIntoView({ behavior: "smooth" });
-        showToast(t("toast_manual_ready"));
       });
 
       scanAiBtn.addEventListener("click", async () => {
@@ -2408,6 +2910,8 @@
         if (!key) {
           showToast(t("toast_need_api_key"));
           switchTab("profile");
+          const details = document.getElementById("apiKeyGuideDetails");
+          if (details) details.open = true;
           return;
         }
 
@@ -2522,14 +3026,30 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
 
           entrySourceState = "ai";
           updateEntrySourceBadge();
-          statusEl.textContent = t("status_scan_ok");
           updateEloPreviewBox();
+          statusEl.textContent = t("status_scan_ok");
           showToast(t("toast_scan_ok"));
         } catch (err) {
           statusEl.textContent = t("status_scan_fail");
           showToast(t("toast_scan_fail"));
         } finally {
           scanAiBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("manualToggleBtn").addEventListener("click", () => {
+        entrySourceState = "manual";
+        updateEntrySourceBadge();
+        document.getElementById("confirmMatchCard").scrollIntoView({ behavior: "smooth" });
+        showToast(t("toast_manual_ready"));
+      });
+
+      document.getElementById("jumpToApiGuideBtn").addEventListener("click", () => {
+        switchTab("profile");
+        const details = document.getElementById("apiKeyGuideDetails");
+        if (details) {
+          details.open = true;
+          setTimeout(() => details.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
         }
       });
 
@@ -2607,6 +3127,128 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         switchTab("profile");
       });
 
+      // 1:1 Avatar Upload & Interactive Square Cropper
+      const avatarFileInput = document.getElementById("avatarFileInput");
+      const avatarCropModal = document.getElementById("avatarCropModal");
+      const cropperCanvas = document.getElementById("cropperCanvas");
+      const cropperStage = document.getElementById("cropperStage");
+      const cropZoomSlider = document.getElementById("cropZoomSlider");
+
+      function openAvatarPicker() {
+        avatarFileInput.click();
+      }
+
+      document.getElementById("heroAvatarBtn").addEventListener("click", openAvatarPicker);
+      document.getElementById("uploadAvatarBtn").addEventListener("click", openAvatarPicker);
+
+      document.getElementById("removeAvatarBtn").addEventListener("click", () => {
+        state.avatar = "";
+        saveState();
+        renderAll();
+        showToast(t("toast_avatar_removed"));
+      });
+
+      function clampCropOffsets() {
+        if (!cropState.img) return;
+        const size = cropperCanvas.width;
+        const baseScale = Math.max(size / cropState.img.width, size / cropState.img.height);
+        const scale = baseScale * cropState.zoom;
+        const drawW = cropState.img.width * scale;
+        const drawH = cropState.img.height * scale;
+        const maxX = Math.max(0, (drawW - size) / 2);
+        const maxY = Math.max(0, (drawH - size) / 2);
+        cropState.offsetX = Math.min(maxX, Math.max(-maxX, cropState.offsetX));
+        cropState.offsetY = Math.min(maxY, Math.max(-maxY, cropState.offsetY));
+      }
+
+      function drawCropperCanvas() {
+        const ctx = cropperCanvas.getContext("2d");
+        const size = cropperCanvas.width;
+        ctx.clearRect(0, 0, size, size);
+        ctx.fillStyle = "#101012";
+        ctx.fillRect(0, 0, size, size);
+
+        if (!cropState.img) return;
+        clampCropOffsets();
+        const baseScale = Math.max(size / cropState.img.width, size / cropState.img.height);
+        const scale = baseScale * cropState.zoom;
+        const drawW = cropState.img.width * scale;
+        const drawH = cropState.img.height * scale;
+        const x = (size - drawW) / 2 + cropState.offsetX;
+        const y = (size - drawH) / 2 + cropState.offsetY;
+        ctx.drawImage(cropState.img, x, y, drawW, drawH);
+      }
+
+      avatarFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            cropState = {
+              img,
+              zoom: 1,
+              offsetX: 0,
+              offsetY: 0,
+              dragging: false,
+              startX: 0,
+              startY: 0
+            };
+            cropZoomSlider.value = "1";
+            avatarCropModal.classList.add("active");
+            drawCropperCanvas();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      cropZoomSlider.addEventListener("input", () => {
+        cropState.zoom = parseFloat(cropZoomSlider.value) || 1;
+        drawCropperCanvas();
+      });
+
+      cropperStage.addEventListener("pointerdown", (e) => {
+        cropState.dragging = true;
+        cropState.startX = e.clientX - cropState.offsetX;
+        cropState.startY = e.clientY - cropState.offsetY;
+        cropperStage.setPointerCapture(e.pointerId);
+      });
+
+      cropperStage.addEventListener("pointermove", (e) => {
+        if (!cropState.dragging) return;
+        cropState.offsetX = e.clientX - cropState.startX;
+        cropState.offsetY = e.clientY - cropState.startY;
+        drawCropperCanvas();
+      });
+
+      cropperStage.addEventListener("pointerup", (e) => {
+        cropState.dragging = false;
+        try { cropperStage.releasePointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      cropperStage.addEventListener("pointercancel", () => {
+        cropState.dragging = false;
+      });
+
+      document.getElementById("cancelCropBtn").addEventListener("click", () => {
+        avatarCropModal.classList.remove("active");
+        cropState.img = null;
+      });
+
+      document.getElementById("saveCropBtn").addEventListener("click", () => {
+        if (!cropState.img) return;
+        const dataUrl = cropperCanvas.toDataURL("image/webp", 0.88);
+        state.avatar = dataUrl;
+        saveState();
+        renderAll();
+        avatarCropModal.classList.remove("active");
+        cropState.img = null;
+        showToast(t("toast_avatar_saved"));
+      });
+
       // Profile Settings & JSON Backup
       document.getElementById("saveSettingsBtn").addEventListener("click", () => {
         const newNick = document.getElementById("settingsNickname").value.trim() || "Player";
@@ -2656,6 +3298,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
             if (!imported || typeof imported !== "object") throw new Error("Invalid file");
             state = {
               nickname: typeof imported.nickname === "string" && imported.nickname.trim() ? imported.nickname : "Player",
+              avatar: typeof imported.avatar === "string" ? imported.avatar : "",
               startingElo: Number.isFinite(Number(imported.startingElo)) ? Number(imported.startingElo) : 1000,
               elo: Number.isFinite(Number(imported.elo)) ? Number(imported.elo) : 1000,
               apiKey: typeof imported.apiKey === "string" ? imported.apiKey : "",
@@ -2679,6 +3322,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
 
         state = {
           nickname: currentNick,
+          avatar: state.avatar || "",
           startingElo: 1000,
           elo: 1000,
           apiKey: currentApiKey,
@@ -2702,7 +3346,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         }
       });
 
-      // Map Stats Tabs (5v5/2v2 vs 1v1 Duel)
+      // Map Stats Tabs
       function syncMapStatsTabs() {
         document.querySelectorAll("#mapStatsPoolTabs .pool-tab-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.pool === activeStatsPool);
@@ -2784,7 +3428,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         `;
       }
 
-      // Render Per-Map Stats (Grouped by activeStatsPool)
+      // Render Per-Map Stats
       function renderMapStats() {
         const poolMaps = MAP_POOLS[activeStatsPool] || MAP_POOLS.standard;
         document.getElementById("mapStatsPoolCountBadge").textContent = t("maps_count", { n: poolMaps.length });
@@ -2872,6 +3516,22 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
           headerBadge.className = `level-badge sm lvl-${lvlInfo.level}`;
           profileBadge.textContent = lvlInfo.level;
           profileBadge.className = `level-badge lvl-${lvlInfo.level}`;
+        }
+
+        // Sync 1:1 Profile Avatars
+        const avatarSrc = state.avatar || generateDefaultAvatarSvg(state.nickname);
+        document.getElementById("profileAvatarImg").src = avatarSrc;
+        document.getElementById("settingsAvatarPreview").src = avatarSrc;
+
+        const headerAvatar = document.getElementById("headerAvatarImg");
+        const removeAvatarBtn = document.getElementById("removeAvatarBtn");
+        if (state.avatar) {
+          headerAvatar.src = state.avatar;
+          headerAvatar.classList.remove("hidden");
+          removeAvatarBtn.classList.remove("hidden");
+        } else {
+          headerAvatar.classList.add("hidden");
+          removeAvatarBtn.classList.add("hidden");
         }
 
         document.getElementById("headerNickname").textContent = state.nickname;
