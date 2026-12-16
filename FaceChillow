@@ -1,0 +1,1635 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#121212" />
+  <title>FaceChillow — StandChillow Progression & ELO Tracker</title>
+
+  <!-- Google Fonts: Inter & Rajdhani for Tactical Esports Feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Rajdhani', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            fc: {
+              bg: '#121212',
+              card: '#1E1E1E',
+              elevated: '#262626',
+              border: '#333333',
+              orange: '#FF5500',
+              orangeHover: '#FF6B1A',
+              muted: '#9CA3AF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #121212;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(80px + var(--safe-bottom));
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 32px;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121212;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333333;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF5500;
+    }
+
+    /* Faceit-style Hexagonal / Tactical Level Badge */
+    .level-badge {
+      clip-path: polygon(25% 5%, 75% 5%, 98% 50%, 75% 95%, 25% 95%, 2% 50%);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* Radar Pulse Animation for Matchmaking */
+    @keyframes radarPing {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
+    }
+    .animate-radar {
+      animation: radarPing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .animate-radar-delayed {
+      animation: radarPing 1.6s cubic-bezier(0, 0, 0.2, 1) 0.8s infinite;
+    }
+
+    /* Subtle Glow */
+    .orange-glow {
+      box-shadow: 0 0 24px rgba(255, 85, 0, 0.28);
+    }
+
+    .bottom-nav-safe {
+      padding-bottom: max(0.5rem, var(--safe-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-fc-orange selection:text-white">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-[#121212] border-b border-[#333333]">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('play')">
+        <div class="w-9 h-9 rounded-lg bg-fc-orange flex items-center justify-center shadow-lg shadow-orange-600/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 4l9.5 4.2L22 4l-3.5 16L12 16.5 5.5 20 2 4zm5.2 4.4l1.6 7.1 3.2-1.7 3.2 1.7 1.6-7.1-4.8 2.1-4.8-2.1z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-bold text-xl tracking-wider uppercase text-white leading-none block">
+            FACE<span class="text-fc-orange">CHILLOW</span>
+          </span>
+          <span class="text-[10px] uppercase tracking-widest text-gray-400 font-semibold block">StandChillow League</span>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation (Hidden on Mobile) -->
+      <nav class="hidden md:flex items-center bg-[#1E1E1E] p-1 rounded-xl border border-[#333333]">
+        <button data-nav="play" onclick="switchTab('play')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Play
+        </button>
+        <button data-nav="upload" onclick="switchTab('upload')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Upload
+        </button>
+        <button data-nav="profile" onclick="switchTab('profile')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Profile
+        </button>
+      </nav>
+
+      <!-- Mini Player Pill in Header -->
+      <button onclick="switchTab('profile')" class="flex items-center gap-2.5 bg-[#1E1E1E] hover:bg-[#262626] border border-[#333333] px-3 py-1.5 rounded-xl transition-colors">
+        <div class="text-right">
+          <div id="header-nickname" class="text-xs font-bold text-white max-w-[95px] sm:max-w-[140px] truncate">PlayerOne</div>
+          <div id="header-elo" class="text-[11px] font-semibold text-fc-orange leading-tight">1000 ELO</div>
+        </div>
+        <div id="header-level-badge" class="level-badge w-8 h-8 text-sm">4</div>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 pt-5 pb-6">
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: PLAY (MATCHMAKING & MAP VETO)                         -->
+    <!-- ============================================================ -->
+    <section id="tab-play" class="tab-panel space-y-5">
+
+      <!-- State A: Match Mode Selection -->
+      <div id="play-setup-view" class="space-y-5">
+        <div class="bg-[#1E1E1E] border border-[#333333] rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-fc-orange">Ranked Queue</span>
+              <h1 class="text-2xl font-display font-bold uppercase tracking-wide text-white">Select Match Mode</h1>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#262626] border border-[#333333] text-xs font-semibold text-gray-300">
+              Stakes: <span class="text-emerald-400">+25</span> / <span class="text-rose-400">-25</span> ELO
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <!-- 5v5 Mode -->
+            <button type="button" onclick="selectMatchMode('5v5')" data-mode="5v5" class="mode-card text-left p-4 rounded-xl border-2 border-fc-orange bg-[#262626] transition-all relative overflow-hidden">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display text-2xl font-bold text-white">5v5</span>
+                <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-fc-orange/20 text-fc-orange">Competitive</span>
+              </div>
+              <p class="text-xs text-gray-400">Standard tactical defuse. Full 7-map veto pool.</p>
+            </button>
+
+            <!-- 2v2 Mode -->
+            <button type="button" onclick="selectMatchMode('2v2')" data-mode="2v2" class="mode-card text-left p-4 rounded-xl border-2 border-[#333333] bg-[#181818] hover:bg-[#262626] transition-all relative overflow-hidden">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display text-2xl font-bold text-white">2v2</span>
+                <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-[#333333] text-gray-300">Wingman</span>
+              </div>
+              <p class="text-xs text-gray-400">Fast-paced duo skirmish. Single bombsite tactics.</p>
+            </button>
+
+            <!-- 1v1 Mode -->
+            <button type="button" onclick="selectMatchMode('1v1')" data-mode="1v1" class="mode-card text-left p-4 rounded-xl border-2 border-[#333333] bg-[#181818] hover:bg-[#262626] transition-all relative overflow-hidden">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display text-2xl font-bold text-white">1v1</span>
+                <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-[#333333] text-gray-300">Aim Duel</span>
+              </div>
+              <p class="text-xs text-gray-400">Pure mechanical aim showdown. Winner takes all.</p>
+            </button>
+          </div>
+
+          <!-- Active Pool Preview -->
+          <div class="mb-6">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Active StandChillow Map Pool (7 Maps)</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-md bg-[#121212] border border-[#333333] text-xs text-gray-300">Prison</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#121212] border border-[#333333] text-xs text-gray-300">Hanami</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#121212] border border-[#333333] text-xs text-gray-300">Rust</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#121212] border border-[#333333] text-xs text-gray-300">Dune</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#121212] border border-[#333333] text-xs text-gray-300">Breeze</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#121212] border border-[#333333] text-xs text-gray-300">Province</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#121212] border border-[#333333] text-xs text-gray-300">Sandstone</span>
+            </div>
+          </div>
+
+          <button onclick="startMatchmaking()" class="w-full py-4 px-6 rounded-xl bg-fc-orange hover:bg-fc-orangeHover active:scale-[0.99] text-white font-display font-bold text-xl uppercase tracking-wider transition-all orange-glow flex items-center justify-center gap-2.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Find Match (<span id="selected-mode-label">5v5</span>)
+          </button>
+        </div>
+
+        <!-- Quick Tip Card -->
+        <div class="bg-[#1E1E1E]/60 border border-[#333333] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-fc-orange/15 text-fc-orange flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div class="text-xs text-gray-400 leading-relaxed">
+            <strong class="text-gray-200">How FaceChillow Works:</strong> Queue for a match, veto maps against the opponent captain, play the chosen map inside <span class="text-white font-medium">StandChillow</span>, and upload your end-of-match scoreboard screenshot to earn or lose ELO.
+          </div>
+        </div>
+      </div>
+
+      <!-- State B: Matchmaking Searching Animation -->
+      <div id="play-searching-view" class="hidden bg-[#1E1E1E] border border-[#333333] rounded-2xl p-8 text-center space-y-6">
+        <div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-2 border-fc-orange animate-radar"></div>
+          <div class="absolute inset-0 rounded-full border-2 border-fc-orange animate-radar-delayed"></div>
+          <div class="w-16 h-16 rounded-full bg-fc-orange/20 border border-fc-orange flex items-center justify-center text-fc-orange">
+            <svg class="w-8 h-8 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-display text-2xl font-bold uppercase tracking-wide text-white">Searching StandChillow Servers...</h2>
+          <p class="text-sm text-gray-400 mt-1">Matching skill rating around <span id="searching-elo-text" class="text-fc-orange font-semibold">1000 ELO</span> (<span id="searching-mode-text">5v5</span>)</p>
+        </div>
+
+        <button onclick="cancelMatchmaking()" class="px-5 py-2.5 rounded-xl bg-[#262626] hover:bg-[#333333] border border-[#333333] text-xs font-semibold uppercase tracking-wider text-gray-300 transition-colors">
+          Cancel Search
+        </button>
+      </div>
+
+      <!-- State C: Interactive Map Veto Lobby -->
+      <div id="play-veto-view" class="hidden space-y-4">
+        <!-- Match Stakes & Captains Header -->
+        <div class="bg-[#1E1E1E] border border-[#333333] rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#333333]">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-fc-orange text-white font-display font-bold text-sm uppercase" id="veto-mode-badge">5v5</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Match Room Ready</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">WIN: +25 ELO</span>
+              <span class="px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30">LOSS: -25 ELO</span>
+            </div>
+          </div>
+
+          <!-- Captains Versus Row -->
+          <div class="grid grid-cols-3 items-center py-4 text-center">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-fc-orange font-bold">Team A (You)</div>
+              <div id="veto-player-name" class="font-bold text-sm sm:text-base text-white truncate mt-0.5">PlayerOne</div>
+            </div>
+            <div class="font-display font-bold text-xl text-gray-500">VS</div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Team B (Captain)</div>
+              <div id="veto-bot-name" class="font-bold text-sm sm:text-base text-gray-200 truncate mt-0.5">KillaVibe_SC</div>
+            </div>
+          </div>
+
+          <!-- Turn Indicator Banner -->
+          <div id="veto-turn-banner" class="p-3 rounded-xl bg-fc-orange/15 border border-fc-orange/40 text-center">
+            <span id="veto-turn-text" class="text-sm font-bold text-fc-orange uppercase tracking-wide">Your Turn: Tap a Map to Ban</span>
+          </div>
+        </div>
+
+        <!-- 7 Maps Veto Grid -->
+        <div id="veto-maps-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="resetMatchState()" class="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#262626] border border-[#333333] text-xs font-semibold text-gray-400 hover:text-white transition-colors">
+            Cancel / Reset Lobby
+          </button>
+        </div>
+      </div>
+
+      <!-- State D: Match Ready (Final Map Picked) -->
+      <div id="play-ready-view" class="hidden space-y-4">
+        <div class="bg-[#1E1E1E] border-2 border-fc-orange rounded-2xl overflow-hidden orange-glow">
+          <div id="ready-map-banner" class="p-6 sm:p-8 bg-gradient-to-br from-orange-950/80 via-[#1E1E1E] to-[#121212] border-b border-[#333333] text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
+              ● Match Ready — Upload Screenshot After Game
+            </span>
+            <div class="text-xs uppercase tracking-widest text-gray-400 font-semibold">Selected Map</div>
+            <h2 id="ready-map-title" class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-wider text-white mt-1">Sandstone</h2>
+            <div class="mt-3 flex items-center justify-center gap-3 text-xs font-bold">
+              <span id="ready-mode-pill" class="px-3 py-1 rounded-lg bg-[#262626] border border-[#333333] text-white">5v5 Ranked</span>
+              <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">+25 ELO</span>
+              <span class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400">-25 ELO</span>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-4">
+            <p class="text-sm text-gray-300 text-center">
+              Launch <strong class="text-white">StandChillow</strong>, play on <strong id="ready-map-inline" class="text-fc-orange">Sandstone</strong>, and take a screenshot of the final match scoreboard.
+            </p>
+
+            <button onclick="proceedToUploadFromMatch()" class="w-full py-4 px-6 rounded-xl bg-fc-orange hover:bg-fc-orangeHover active:scale-[0.99] text-white font-display font-bold text-xl uppercase tracking-wider transition-all flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Upload Match Screenshot
+            </button>
+
+            <button onclick="resetMatchState()" class="w-full py-2.5 rounded-xl bg-[#262626] hover:bg-[#333333] text-xs font-semibold text-gray-400 hover:text-white transition-colors">
+              Abandon / Start New Veto
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: UPLOAD (GEMINI AI SCREENSHOT SCANNER & MANUAL ENTRY)  -->
+    <!-- ============================================================ -->
+    <section id="tab-upload" class="tab-panel hidden space-y-5">
+
+      <!-- Header & Mode Switcher -->
+      <div class="bg-[#1E1E1E] border border-[#333333] rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-fc-orange">Match Verification</span>
+            <h1 class="text-2xl font-display font-bold uppercase tracking-wide text-white">Submit Match Result</h1>
+          </div>
+
+          <!-- Toggle AI Scanner vs Manual Entry -->
+          <div class="inline-flex bg-[#121212] p-1 rounded-xl border border-[#333333] self-start sm:self-auto">
+            <button type="button" id="btn-mode-ai" onclick="setUploadSubMode('ai')" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-fc-orange text-white transition-all">
+              AI Screenshot Scan
+            </button>
+            <button type="button" id="btn-mode-manual" onclick="setUploadSubMode('manual')" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide text-gray-400 hover:text-white transition-all">
+              Manual Entry
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Scanner Area -->
+        <div id="ai-scanner-container" class="mt-5 space-y-4">
+          <!-- API Key Warning Banner (shown if no key saved) -->
+          <div id="missing-apikey-banner" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-amber-200">
+              <strong class="font-bold text-amber-400 block">Gemini API Key Not Set</strong>
+              Add your free Gemini API key in Profile to scan screenshots automatically, or switch to Manual Entry.
+            </div>
+            <button type="button" onclick="switchTab('profile')" class="px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold shrink-0">
+              Go to Settings
+            </button>
+          </div>
+
+          <!-- File Dropzone / Photo Library Picker -->
+          <label id="screenshot-dropzone" for="screenshot-input" class="block cursor-pointer border-2 border-dashed border-[#333333] hover:border-fc-orange bg-[#161616] hover:bg-[#1A1A1A] rounded-2xl p-6 sm:p-8 text-center transition-all">
+            <input id="screenshot-input" type="file" accept="image/*" class="hidden" onchange="handleScreenshotSelect(event)" />
+            <div class="w-14 h-14 rounded-2xl bg-fc-orange/15 text-fc-orange mx-auto flex items-center justify-center mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div class="text-sm font-bold text-white">Tap to Select Scoreboard Screenshot</div>
+            <div class="text-xs text-gray-400 mt-1">Supports iPhone Photo Library, Android Gallery, or Desktop PNG/JPG</div>
+          </label>
+
+          <!-- Image Preview & Scan Action -->
+          <div id="screenshot-preview-box" class="hidden space-y-4">
+            <div class="relative rounded-xl overflow-hidden border border-[#333333] bg-black">
+              <img id="screenshot-preview-img" src="" alt="Scoreboard Preview" class="w-full max-h-72 object-contain mx-auto" />
+              <button type="button" onclick="clearScreenshot()" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-black/80 hover:bg-rose-600 text-white text-xs font-bold border border-white/15 transition-colors">
+                ✕ Remove
+              </button>
+            </div>
+
+            <button type="button" id="btn-scan-ai" onclick="scanScreenshotWithGemini()" class="w-full py-3.5 px-5 rounded-xl bg-fc-orange hover:bg-fc-orangeHover active:scale-[0.99] text-white font-display font-bold text-lg uppercase tracking-wider transition-all orange-glow flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              <span>Scan Scoreboard with Gemini AI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editable Confirmation Form (Shown after AI Scan OR in Manual Entry mode) -->
+      <form id="match-confirm-form" onsubmit="confirmAndSaveMatch(event)" class="hidden bg-[#1E1E1E] border border-[#333333] rounded-2xl p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-[#333333] pb-3">
+          <div>
+            <h2 id="confirm-form-title" class="font-display text-xl font-bold uppercase text-white">Verify Parsed Match Stats</h2>
+            <p class="text-xs text-gray-400">Review or edit numbers below before updating your ELO</p>
+          </div>
+          <span id="elo-delta-preview" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-display font-bold text-lg">
+            +25 ELO
+          </span>
+        </div>
+
+        <!-- Outcome Toggle (Win / Loss) -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Match Outcome</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="outcome-btn-win" onclick="setFormOutcome('Win')" class="py-3 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-400 font-display font-bold text-lg uppercase tracking-wider transition-all">
+              Victory (+25 ELO)
+            </button>
+            <button type="button" id="outcome-btn-loss" onclick="setFormOutcome('Loss')" class="py-3 px-4 rounded-xl border-2 border-[#333333] bg-[#161616] text-gray-400 font-display font-bold text-lg uppercase tracking-wider transition-all">
+              Defeat (-25 ELO)
+            </button>
+          </div>
+          <input type="hidden" id="form-outcome" value="Win" />
+        </div>
+
+        <!-- Map, Mode & Score Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="form-map" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Map Played</label>
+            <select id="form-map" class="w-full px-3.5 py-3 rounded-xl bg-[#121212] border border-[#333333] focus:border-fc-orange focus:outline-none text-sm font-semibold text-white">
+              <option value="Prison">Prison</option>
+              <option value="Hanami">Hanami</option>
+              <option value="Rust">Rust</option>
+              <option value="Dune">Dune</option>
+              <option value="Breeze">Breeze</option>
+              <option value="Province">Province</option>
+              <option value="Sandstone">Sandstone</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="form-mode" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Mode</label>
+            <select id="form-mode" class="w-full px-3.5 py-3 rounded-xl bg-[#121212] border border-[#333333] focus:border-fc-orange focus:outline-none text-sm font-semibold text-white">
+              <option value="5v5">5v5 Competitive</option>
+              <option value="2v2">2v2 Wingman</option>
+              <option value="1v1">1v1 Aim Duel</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="form-score" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Final Score</label>
+            <input id="form-score" type="text" required placeholder="e.g. 13-8" value="13-8" class="w-full px-3.5 py-3 rounded-xl bg-[#121212] border border-[#333333] focus:border-fc-orange focus:outline-none text-sm font-semibold text-white" />
+          </div>
+        </div>
+
+        <!-- K / D / A Inputs -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Your Personal Scoreboard Stats</label>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-[#121212] border border-[#333333] rounded-xl p-3">
+              <label for="form-kills" class="block text-[11px] font-bold uppercase text-emerald-400 mb-1">Kills</label>
+              <input id="form-kills" type="number" min="0" max="999" required value="18" class="w-full bg-transparent text-xl font-display font-bold text-white focus:outline-none" />
+            </div>
+            <div class="bg-[#121212] border border-[#333333] rounded-xl p-3">
+              <label for="form-deaths" class="block text-[11px] font-bold uppercase text-rose-400 mb-1">Deaths</label>
+              <input id="form-deaths" type="number" min="0" max="999" required value="12" class="w-full bg-transparent text-xl font-display font-bold text-white focus:outline-none" />
+            </div>
+            <div class="bg-[#121212] border border-[#333333] rounded-xl p-3">
+              <label for="form-assists" class="block text-[11px] font-bold uppercase text-sky-400 mb-1">Assists</label>
+              <input id="form-assists" type="number" min="0" max="999" required value="4" class="w-full bg-transparent text-xl font-display font-bold text-white focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-4 px-6 rounded-xl bg-fc-orange hover:bg-fc-orangeHover active:scale-[0.99] text-white font-display font-bold text-xl uppercase tracking-wider transition-all orange-glow">
+          Confirm & Update ELO
+        </button>
+      </form>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: PROFILE (STATS, SETTINGS & MATCH HISTORY)             -->
+    <!-- ============================================================ -->
+    <section id="tab-profile" class="tab-panel hidden space-y-5">
+
+      <!-- Top Hero Stats Card -->
+      <div class="bg-[#1E1E1E] border border-[#333333] rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#333333]">
+          <div class="flex items-center gap-4">
+            <div id="profile-level-badge" class="level-badge w-16 h-16 text-3xl shrink-0 shadow-lg">4</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 id="profile-nickname-display" class="text-2xl sm:text-3xl font-display font-bold text-white tracking-wide">PlayerOne</h1>
+                <span id="profile-level-label" class="px-2 py-0.5 rounded bg-[#262626] border border-[#333333] text-xs font-bold text-gray-300">Level 4</span>
+              </div>
+              <div class="text-sm text-gray-400 mt-0.5">
+                Skill Rating: <span id="profile-elo-display" class="text-fc-orange font-bold text-base">1000 ELO</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-left sm:text-right">
+            <div class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Next Skill Level</div>
+            <div id="profile-next-level-text" class="text-sm font-bold text-white mt-0.5">51 ELO to Level 5</div>
+          </div>
+        </div>
+
+        <!-- Level Progress Bar -->
+        <div class="mt-4 mb-6">
+          <div class="flex justify-between text-[11px] font-semibold text-gray-400 mb-1.5">
+            <span id="progress-min-elo">901 ELO</span>
+            <span id="progress-percent-text" class="text-fc-orange">66%</span>
+            <span id="progress-max-elo">1051 ELO</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-[#121212] border border-[#333333] overflow-hidden">
+            <div id="profile-progress-bar" class="h-full bg-gradient-to-r from-fc-orange to-amber-500 rounded-full transition-all duration-500" style="width: 66%;"></div>
+          </div>
+        </div>
+
+        <!-- 3-Column Core Stats Grid -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-[#161616] border border-[#333333] rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Matches</div>
+            <div id="stat-matches" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</div>
+            <div id="stat-wl-sub" class="text-[11px] text-gray-500 mt-0.5">0W - 0L</div>
+          </div>
+
+          <div class="bg-[#161616] border border-[#333333] rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Winrate</div>
+            <div id="stat-winrate" class="font-display text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0%</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">All Modes</div>
+          </div>
+
+          <div class="bg-[#161616] border border-[#333333] rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">K/D Ratio</div>
+            <div id="stat-kd" class="font-display text-2xl sm:text-3xl font-bold text-fc-orange mt-1">0.00</div>
+            <div id="stat-kda-sub" class="text-[11px] text-gray-500 mt-0.5">0 / 0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Settings & Cross-Device Backup -->
+      <div class="bg-[#1E1E1E] border border-[#333333] rounded-2xl p-5 space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-fc-orange">Configuration</span>
+          <h2 class="text-xl font-display font-bold uppercase tracking-wide text-white">Profile & AI Settings</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="setting-nickname" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">StandChillow Nickname</label>
+            <input id="setting-nickname" type="text" maxlength="24" placeholder="Your in-game name" class="w-full px-3.5 py-3 rounded-xl bg-[#121212] border border-[#333333] focus:border-fc-orange focus:outline-none text-sm font-semibold text-white" />
+            <p class="text-[11px] text-gray-500 mt-1">Used by Gemini AI to find your row on scoreboards.</p>
+          </div>
+
+          <div>
+            <label for="setting-elo" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Current / Starting ELO</label>
+            <input id="setting-elo" type="number" min="100" max="9999" placeholder="1000" class="w-full px-3.5 py-3 rounded-xl bg-[#121212] border border-[#333333] focus:border-fc-orange focus:outline-none text-sm font-semibold text-white" />
+            <p class="text-[11px] text-gray-500 mt-1">Default is 1000 (Level 4). Minimum floor is 100.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="setting-apikey" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Personal Gemini API Key (Stored Locally)</label>
+          <div class="relative">
+            <input id="setting-apikey" type="password" placeholder="AIzaSy..." class="w-full pl-3.5 pr-20 py-3 rounded-xl bg-[#121212] border border-[#333333] focus:border-fc-orange focus:outline-none text-sm font-mono text-white" />
+            <button type="button" onclick="toggleApiKeyVisibility()" id="btn-toggle-key" class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-[#262626] text-xs font-semibold text-gray-300 hover:text-white">
+              Show
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">Never leaves your browser except to call Google's Gemini API directly.</p>
+        </div>
+
+        <button type="button" onclick="saveProfileSettings()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-fc-orange hover:bg-fc-orangeHover text-white font-display font-bold text-base uppercase tracking-wider transition-all">
+          Save Settings
+        </button>
+
+        <!-- Cross-Device JSON Backup -->
+        <div class="pt-4 border-t border-[#333333] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-300">Cross-Device Transfer</div>
+            <div class="text-[11px] text-gray-500">Export or import JSON to sync between iPhone, Android & PC</div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2.5 rounded-xl bg-[#262626] hover:bg-[#333333] border border-[#333333] text-xs font-bold text-white flex items-center gap-1.5 transition-colors">
+              <svg class="w-4 h-4 text-fc-orange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export JSON
+            </button>
+
+            <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-[#262626] hover:bg-[#333333] border border-[#333333] text-xs font-bold text-white flex items-center gap-1.5 transition-colors">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Import JSON
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+
+            <button type="button" onclick="promptResetAllData()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-bold text-rose-400 transition-colors">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Match History List -->
+      <div class="bg-[#1E1E1E] border border-[#333333] rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-fc-orange">Career Log</span>
+            <h2 class="text-xl font-display font-bold uppercase tracking-wide text-white">Match History</h2>
+          </div>
+          <span id="history-count-badge" class="px-2.5 py-1 rounded-lg bg-[#262626] border border-[#333333] text-xs font-bold text-gray-300">0 Matches</span>
+        </div>
+
+        <div id="match-history-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== FIXED MOBILE BOTTOM NAV ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#181818] border-t border-[#333333] bottom-nav-safe">
+    <div class="grid grid-cols-3 h-16">
+      <button data-nav="play" onclick="switchTab('play')" class="nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Play</span>
+      </button>
+
+      <button data-nav="upload" onclick="switchTab('upload')" class="nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Upload</span>
+      </button>
+
+      <button data-nav="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== CUSTOM MODAL FOR RESET CONFIRMATION ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="bg-[#1E1E1E] border border-[#333333] rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="font-display text-xl font-bold uppercase text-white">Reset All FaceChillow Data?</h3>
+      <p class="text-xs text-gray-400 leading-relaxed">
+        This will permanently erase your match history and reset your ELO to 1000. Consider exporting a JSON backup first.
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-[#262626] hover:bg-[#333333] text-xs font-bold text-white">
+          Cancel
+        </button>
+        <button type="button" onclick="executeResetAllData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * FaceChillow Core State & Constants
+     */
+    const STORAGE_KEY = 'facechillow_data_v1';
+
+    const STANDCHILLOW_MAPS = [
+      { name: 'Prison', tag: 'High-Security Compound', gradient: 'from-slate-800/70 via-[#222] to-[#181818]' },
+      { name: 'Hanami', tag: 'Cherry Blossom Estate', gradient: 'from-pink-900/60 via-[#222] to-[#181818]' },
+      { name: 'Rust', tag: 'Industrial Yard', gradient: 'from-orange-900/60 via-[#222] to-[#181818]' },
+      { name: 'Dune', tag: 'Ancient Ruins', gradient: 'from-yellow-900/60 via-[#222] to-[#181818]' },
+      { name: 'Breeze', tag: 'Coastal Resort', gradient: 'from-teal-900/60 via-[#222] to-[#181818]' },
+      { name: 'Province', tag: 'Mediterranean', gradient: 'from-emerald-900/60 via-[#222] to-[#181818]' },
+      { name: 'Sandstone', tag: 'Desert Town', gradient: 'from-amber-900/60 via-[#222] to-[#181818]' }
+    ];
+
+    const BOT_CAPTAINS = [
+      'KillaVibe_SC', 'NikoStand', 'S1mpleChillow', 'Vortex_IGL', 'ZeroPing_RU', 'ApexFrag', 'TacticalAce'
+    ];
+
+    // Faceit 1-10 Skill Level Thresholds
+    const LEVEL_THRESHOLDS = [
+      { level: 1, min: 100, max: 500, bg: '#E5E7EB', text: '#111827' },
+      { level: 2, min: 501, max: 750, bg: '#22C55E', text: '#052E16' },
+      { level: 3, min: 751, max: 900, bg: '#22C55E', text: '#052E16' },
+      { level: 4, min: 901, max: 1050, bg: '#FACC15', text: '#1C1917' },
+      { level: 5, min: 1051, max: 1200, bg: '#FACC15', text: '#1C1917' },
+      { level: 6, min: 1201, max: 1350, bg: '#FACC15', text: '#1C1917' },
+      { level: 7, min: 1351, max: 1500, bg: '#FACC15', text: '#1C1917' },
+      { level: 8, min: 1501, max: 1700, bg: '#FF5500', text: '#FFFFFF' },
+      { level: 9, min: 1701, max: 1900, bg: '#FF5500', text: '#FFFFFF' },
+      { level: 10, min: 1901, max: Infinity, bg: '#EF4444', text: '#FFFFFF' }
+    ];
+
+    // Default Persisted Data
+    let appData = {
+      nickname: 'PlayerOne',
+      elo: 1000,
+      apiKey: '',
+      matches: []
+    };
+
+    // Ephemeral Session / Veto State
+    let activeTab = 'play';
+    let selectedMode = '5v5';
+    let searchTimer = null;
+    let botBanTimer = null;
+    let vetoState = {
+      stage: 'setup', // 'setup' | 'searching' | 'veto' | 'ready'
+      botName: 'KillaVibe_SC',
+      bannedMaps: [], // array of { map: string, by: 'player' | 'bot' }
+      turn: 'player', // 'player' | 'bot'
+      pickedMap: null
+    };
+
+    // Upload State
+    let uploadSubMode = 'ai'; // 'ai' | 'manual'
+    let selectedImageBase64 = null;
+    let selectedImageMimeType = 'image/jpeg';
+
+    /**
+     * Initialization on Window Load
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppData();
+      syncAllUI();
+      switchTab('play');
+    });
+
+    /**
+     * LocalStorage Persistence Helpers
+     */
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = {
+            nickname: typeof parsed.nickname === 'string' && parsed.nickname.trim() ? parsed.nickname.trim() : 'PlayerOne',
+            elo: typeof parsed.elo === 'number' && !isNaN(parsed.elo) ? Math.max(100, Math.round(parsed.elo)) : 1000,
+            apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+            matches: Array.isArray(parsed.matches) ? parsed.matches : []
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load localStorage data:', err);
+      }
+    }
+
+    function saveAppData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        showToast('Storage warning: Could not save to browser storage.', 'error');
+      }
+    }
+
+    /**
+     * Faceit Level Calculation from ELO
+     */
+    function getLevelInfo(elo) {
+      const safeElo = Math.max(100, elo);
+      for (const tier of LEVEL_THRESHOLDS) {
+        if (safeElo >= tier.min && safeElo <= tier.max) {
+          return tier;
+        }
+      }
+      return LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1];
+    }
+
+    /**
+     * Web Audio API Synthesized Esports Cues
+     */
+    function playEsportsSound(type = 'matchFound') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === 'matchFound') {
+          // Futuristic dual-tone esports accept chime
+          const freqs = [523.25, 659.25, 783.99, 1046.5];
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.36);
+          });
+        } else if (type === 'ban') {
+          // Crisp low tactical thud
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'confirm') {
+          // ELO updated confirmation chord
+          [587.33, 880].forEach((f) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.31);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors on muted or restricted devices
+      }
+    }
+
+    /**
+     * Toast Notification System (Replaces alert())
+     */
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-[#262626] border-fc-orange text-white',
+        success: 'bg-[#1B2E24] border-emerald-500 text-emerald-100',
+        error: 'bg-[#2E1A1E] border-rose-500 text-rose-100'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[variant] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Navigation & Tab Switching
+     */
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update active styling on desktop & mobile nav buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-nav') === tabName;
+        if (btn.closest('header')) {
+          btn.className = isMatch
+            ? 'nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2 bg-fc-orange text-white'
+            : 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-gray-400 hover:text-white';
+        } else {
+          btn.className = isMatch
+            ? 'nav-btn flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors text-fc-orange'
+            : 'nav-btn flex flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors text-gray-400 hover:text-white';
+        }
+      });
+
+      if (tabName === 'upload') {
+        refreshUploadTabState();
+      } else if (tabName === 'profile') {
+        syncProfileUI();
+      }
+    }
+
+    /**
+     * Sync All UI Elements from appData
+     */
+    function syncAllUI() {
+      const lvl = getLevelInfo(appData.elo);
+
+      // Top Header Pill
+      document.getElementById('header-nickname').textContent = appData.nickname;
+      document.getElementById('header-elo').textContent = `${appData.elo} ELO`;
+      const headerBadge = document.getElementById('header-level-badge');
+      headerBadge.textContent = lvl.level;
+      headerBadge.style.backgroundColor = lvl.bg;
+      headerBadge.style.color = lvl.text;
+
+      // Veto Player Name
+      document.getElementById('veto-player-name').textContent = appData.nickname;
+
+      syncProfileUI();
+    }
+
+    /**
+     * ============================================================
+     * TAB 1: PLAY — MATCHMAKING & INTERACTIVE MAP VETO
+     * ============================================================
+     */
+    function selectMatchMode(mode) {
+      selectedMode = mode;
+      document.getElementById('selected-mode-label').textContent = mode;
+
+      document.querySelectorAll('.mode-card').forEach(card => {
+        const isSelected = card.getAttribute('data-mode') === mode;
+        if (isSelected) {
+          card.classList.remove('border-[#333333]', 'bg-[#181818]');
+          card.classList.add('border-fc-orange', 'bg-[#262626]');
+        } else {
+          card.classList.remove('border-fc-orange', 'bg-[#262626]');
+          card.classList.add('border-[#333333]', 'bg-[#181818]');
+        }
+      });
+    }
+
+    function setPlaySubView(stage) {
+      vetoState.stage = stage;
+      document.getElementById('play-setup-view').classList.toggle('hidden', stage !== 'setup');
+      document.getElementById('play-searching-view').classList.toggle('hidden', stage !== 'searching');
+      document.getElementById('play-veto-view').classList.toggle('hidden', stage !== 'veto');
+      document.getElementById('play-ready-view').classList.toggle('hidden', stage !== 'ready');
+    }
+
+    function startMatchmaking() {
+      document.getElementById('searching-elo-text').textContent = `${appData.elo} ELO`;
+      document.getElementById('searching-mode-text').textContent = selectedMode;
+      setPlaySubView('searching');
+
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        playEsportsSound('matchFound');
+        initializeVetoLobby();
+      }, 1500);
+    }
+
+    function cancelMatchmaking() {
+      clearTimeout(searchTimer);
+      setPlaySubView('setup');
+    }
+
+    function initializeVetoLobby() {
+      const randomBot = BOT_CAPTAINS[Math.floor(Math.random() * BOT_CAPTAINS.length)];
+      vetoState = {
+        stage: 'veto',
+        botName: randomBot,
+        bannedMaps: [],
+        turn: 'player',
+        pickedMap: null
+      };
+
+      document.getElementById('veto-mode-badge').textContent = selectedMode;
+      document.getElementById('veto-player-name').textContent = appData.nickname;
+      document.getElementById('veto-bot-name').textContent = randomBot;
+
+      setPlaySubView('veto');
+      renderVetoGrid();
+    }
+
+    function renderVetoGrid() {
+      const grid = document.getElementById('veto-maps-grid');
+      const turnBanner = document.getElementById('veto-turn-banner');
+      const turnText = document.getElementById('veto-turn-text');
+
+      if (vetoState.turn === 'player') {
+        turnBanner.className = 'p-3 rounded-xl bg-fc-orange/15 border border-fc-orange/40 text-center';
+        turnText.className = 'text-sm font-bold text-fc-orange uppercase tracking-wide';
+        turnText.textContent = `Your Turn: Ban a Map (${7 - vetoState.bannedMaps.length} Remaining)`;
+      } else {
+        turnBanner.className = 'p-3 rounded-xl bg-[#262626] border border-[#333333] text-center';
+        turnText.className = 'text-sm font-bold text-gray-300 uppercase tracking-wide animate-pulse';
+        turnText.textContent = `${vetoState.botName} is banning a map...`;
+      }
+
+      grid.innerHTML = STANDCHILLOW_MAPS.map(m => {
+        const banRecord = vetoState.bannedMaps.find(b => b.map === m.name);
+        if (banRecord) {
+          const bannedByLabel = banRecord.by === 'player' ? 'Banned by You' : `Banned by ${vetoState.botName}`;
+          return `
+            <div class="p-4 rounded-xl border border-[#2A2A2A] bg-[#141414] opacity-55 flex items-center justify-between select-none">
+              <div>
+                <div class="font-display text-xl font-bold uppercase text-gray-500 line-through">${m.name}</div>
+                <div class="text-[11px] text-rose-400/80 font-semibold">${bannedByLabel}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[11px] font-bold uppercase">
+                BANNED
+              </span>
+            </div>
+          `;
+        }
+
+        const disabledAttr = vetoState.turn !== 'player' ? 'disabled' : '';
+        const interactiveClass = vetoState.turn === 'player'
+          ? 'cursor-pointer hover:border-fc-orange active:scale-[0.99]'
+          : 'cursor-not-allowed opacity-85';
+
+        return `
+          <button type="button" ${disabledAttr} onclick="handlePlayerBanMap('${m.name}')"
+            class="text-left p-4 rounded-xl border border-[#333333] bg-gradient-to-r ${m.gradient} transition-all flex items-center justify-between ${interactiveClass}">
+            <div>
+              <div class="font-display text-xl font-bold uppercase tracking-wide text-white">${m.name}</div>
+              <div class="text-xs text-gray-300">${m.tag}</div>
+            </div>
+            <span class="px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-bold uppercase text-fc-orange">
+              Ban
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handlePlayerBanMap(mapName) {
+      if (vetoState.stage !== 'veto' || vetoState.turn !== 'player') return;
+      if (vetoState.bannedMaps.some(b => b.map === mapName)) return;
+
+      playEsportsSound('ban');
+      vetoState.bannedMaps.push({ map: mapName, by: 'player' });
+
+      if (checkVetoComplete()) return;
+
+      vetoState.turn = 'bot';
+      renderVetoGrid();
+
+      clearTimeout(botBanTimer);
+      botBanTimer = setTimeout(() => {
+        const remaining = STANDCHILLOW_MAPS.filter(
+          m => !vetoState.bannedMaps.some(b => b.map === m.name)
+        );
+        if (remaining.length > 1) {
+          const pick = remaining[Math.floor(Math.random() * remaining.length)];
+          playEsportsSound('ban');
+          vetoState.bannedMaps.push({ map: pick.name, by: 'bot' });
+        }
+
+        if (!checkVetoComplete()) {
+          vetoState.turn = 'player';
+          renderVetoGrid();
+        }
+      }, 650);
+    }
+
+    function checkVetoComplete() {
+      const remaining = STANDCHILLOW_MAPS.filter(
+        m => !vetoState.bannedMaps.some(b => b.map === m.name)
+      );
+
+      if (remaining.length === 1) {
+        const finalMap = remaining[0];
+        vetoState.pickedMap = finalMap.name;
+        playEsportsSound('matchFound');
+
+        document.getElementById('ready-map-title').textContent = finalMap.name;
+        document.getElementById('ready-map-inline').textContent = finalMap.name;
+        document.getElementById('ready-mode-pill').textContent = `${selectedMode} Ranked`;
+        setPlaySubView('ready');
+        return true;
+      }
+      return false;
+    }
+
+    function resetMatchState() {
+      clearTimeout(searchTimer);
+      clearTimeout(botBanTimer);
+      vetoState = {
+        stage: 'setup',
+        botName: 'KillaVibe_SC',
+        bannedMaps: [],
+        turn: 'player',
+        pickedMap: null
+      };
+      setPlaySubView('setup');
+    }
+
+    function proceedToUploadFromMatch() {
+      if (vetoState.pickedMap) {
+        document.getElementById('form-map').value = vetoState.pickedMap;
+      }
+      document.getElementById('form-mode').value = selectedMode;
+      switchTab('upload');
+    }
+
+    /**
+     * ============================================================
+     * TAB 2: UPLOAD — GEMINI AI SCANNER & MANUAL ENTRY
+     * ============================================================
+     */
+    function refreshUploadTabState() {
+      const hasKey = Boolean(appData.apiKey && appData.apiKey.trim());
+      document.getElementById('missing-apikey-banner').classList.toggle('hidden', hasKey);
+
+      if (vetoState.pickedMap) {
+        document.getElementById('form-map').value = vetoState.pickedMap;
+      }
+      document.getElementById('form-mode').value = selectedMode;
+    }
+
+    function setUploadSubMode(mode) {
+      uploadSubMode = mode;
+      const btnAi = document.getElementById('btn-mode-ai');
+      const btnManual = document.getElementById('btn-mode-manual');
+      const aiContainer = document.getElementById('ai-scanner-container');
+      const confirmForm = document.getElementById('match-confirm-form');
+      const formTitle = document.getElementById('confirm-form-title');
+
+      if (mode === 'ai') {
+        btnAi.className = 'px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-fc-orange text-white transition-all';
+        btnManual.className = 'px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide text-gray-400 hover:text-white transition-all';
+        aiContainer.classList.remove('hidden');
+        formTitle.textContent = 'Verify Parsed Match Stats';
+        if (!selectedImageBase64) {
+          confirmForm.classList.add('hidden');
+        }
+      } else {
+        btnManual.className = 'px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-fc-orange text-white transition-all';
+        btnAi.className = 'px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide text-gray-400 hover:text-white transition-all';
+        aiContainer.classList.add('hidden');
+        formTitle.textContent = 'Manual Match Entry';
+        confirmForm.classList.remove('hidden');
+      }
+    }
+
+    function handleScreenshotSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Please choose a valid image file.', 'error');
+        return;
+      }
+
+      selectedImageMimeType = file.type || 'image/jpeg';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        // Extract raw base64 payload
+        const commaIdx = dataUrl.indexOf(',');
+        selectedImageBase64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+
+        document.getElementById('screenshot-preview-img').src = dataUrl;
+        document.getElementById('screenshot-dropzone').classList.add('hidden');
+        document.getElementById('screenshot-preview-box').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearScreenshot() {
+      selectedImageBase64 = null;
+      document.getElementById('screenshot-input').value = '';
+      document.getElementById('screenshot-preview-img').src = '';
+      document.getElementById('screenshot-preview-box').classList.add('hidden');
+      document.getElementById('screenshot-dropzone').classList.remove('hidden');
+      if (uploadSubMode === 'ai') {
+        document.getElementById('match-confirm-form').classList.add('hidden');
+      }
+    }
+
+    async function scanScreenshotWithGemini() {
+      const apiKey = (appData.apiKey || '').trim();
+      if (!apiKey) {
+        showToast('Please enter your Gemini API Key in Profile first, or use Manual Entry.', 'error');
+        return;
+      }
+
+      if (!selectedImageBase64) {
+        showToast('Please select a scoreboard screenshot first.', 'error');
+        return;
+      }
+
+      const scanBtn = document.getElementById('btn-scan-ai');
+      const originalHtml = scanBtn.innerHTML;
+      scanBtn.disabled = true;
+      scanBtn.innerHTML = `
+        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        <span>Analyzing Scoreboard with AI...</span>
+      `;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const promptText = `You are an esports match result parser for the mobile tactical shooter StandChillow (similar to Standoff 2 / Counter-Strike).
+Analyze this end-of-match scoreboard screenshot and locate the player whose nickname is closest to "${appData.nickname}".
+Extract:
+1. "outcome": "Win" if the player's team won (higher round score or Victory banner), otherwise "Loss".
+2. "score": the final round score formatted like "13-8" or "10-6" (put the player's team score first if possible, or as displayed).
+3. "kills": integer kills for "${appData.nickname}".
+4. "deaths": integer deaths for "${appData.nickname}".
+5. "assists": integer assists for "${appData.nickname}".
+6. "map": one of ["Prison", "Hanami", "Rust", "Dune", "Breeze", "Province", "Sandstone"] if visible on screen, otherwise null.
+
+Return ONLY valid JSON matching this schema:
+{"outcome": "Win" | "Loss", "score": "string", "kills": number, "deaths": number, "assists": number, "map": "string or null"}`;
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                {
+                  inline_data: {
+                    mime_type: selectedImageMimeType,
+                    data: selectedImageBase64
+                  }
+                }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.1
+            }
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          const errMsg = result?.error?.message || `API Error (${response.status})`;
+          throw new Error(errMsg);
+        }
+
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Gemini returned an empty response. Try again or use Manual Entry.');
+        }
+
+        // Clean possible markdown fences just in case
+        const cleanedJson = rawText.replace(/```json|```/gi, '').trim();
+        const parsed = JSON.parse(cleanedJson);
+
+        // Populate confirmation form
+        const outcome = parsed.outcome === 'Loss' ? 'Loss' : 'Win';
+        setFormOutcome(outcome);
+
+        if (parsed.score) {
+          document.getElementById('form-score').value = String(parsed.score);
+        }
+        document.getElementById('form-kills').value = Math.max(0, parseInt(parsed.kills, 10) || 0);
+        document.getElementById('form-deaths').value = Math.max(0, parseInt(parsed.deaths, 10) || 0);
+        document.getElementById('form-assists').value = Math.max(0, parseInt(parsed.assists, 10) || 0);
+
+        if (parsed.map && STANDCHILLOW_MAPS.some(m => m.name.toLowerCase() === String(parsed.map).toLowerCase())) {
+          const canonical = STANDCHILLOW_MAPS.find(m => m.name.toLowerCase() === String(parsed.map).toLowerCase());
+          document.getElementById('form-map').value = canonical.name;
+        }
+
+        document.getElementById('match-confirm-form').classList.remove('hidden');
+        document.getElementById('match-confirm-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('Scoreboard scanned! Please verify your stats below.', 'success');
+
+      } catch (err) {
+        console.error('Gemini Scan Error:', err);
+        showToast(`Scan failed: ${err.message}`, 'error');
+        // Reveal form anyway so user isn't stuck
+        document.getElementById('match-confirm-form').classList.remove('hidden');
+      } finally {
+        scanBtn.disabled = false;
+        scanBtn.innerHTML = originalHtml;
+      }
+    }
+
+    function setFormOutcome(outcome) {
+      document.getElementById('form-outcome').value = outcome;
+      const winBtn = document.getElementById('outcome-btn-win');
+      const lossBtn = document.getElementById('outcome-btn-loss');
+      const deltaPreview = document.getElementById('elo-delta-preview');
+
+      if (outcome === 'Win') {
+        winBtn.className = 'py-3 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-400 font-display font-bold text-lg uppercase tracking-wider transition-all';
+        lossBtn.className = 'py-3 px-4 rounded-xl border-2 border-[#333333] bg-[#161616] text-gray-400 font-display font-bold text-lg uppercase tracking-wider transition-all';
+        deltaPreview.className = 'px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-display font-bold text-lg';
+        deltaPreview.textContent = '+25 ELO';
+      } else {
+        lossBtn.className = 'py-3 px-4 rounded-xl border-2 border-rose-500 bg-rose-500/15 text-rose-400 font-display font-bold text-lg uppercase tracking-wider transition-all';
+        winBtn.className = 'py-3 px-4 rounded-xl border-2 border-[#333333] bg-[#161616] text-gray-400 font-display font-bold text-lg uppercase tracking-wider transition-all';
+        deltaPreview.className = 'px-3 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 font-display font-bold text-lg';
+        deltaPreview.textContent = '-25 ELO';
+      }
+    }
+
+    function confirmAndSaveMatch(event) {
+      event.preventDefault();
+
+      const outcome = document.getElementById('form-outcome').value === 'Loss' ? 'Loss' : 'Win';
+      const map = document.getElementById('form-map').value;
+      const mode = document.getElementById('form-mode').value;
+      const score = document.getElementById('form-score').value.trim() || (outcome === 'Win' ? '13-8' : '8-13');
+      const kills = Math.max(0, parseInt(document.getElementById('form-kills').value, 10) || 0);
+      const deaths = Math.max(0, parseInt(document.getElementById('form-deaths').value, 10) || 0);
+      const assists = Math.max(0, parseInt(document.getElementById('form-assists').value, 10) || 0);
+
+      const eloDelta = outcome === 'Win' ? 25 : -25;
+      const newElo = Math.max(100, appData.elo + eloDelta);
+
+      const matchEntry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        date: new Date().toISOString(),
+        map,
+        mode,
+        outcome,
+        score,
+        kills,
+        deaths,
+        assists,
+        eloDelta,
+        eloAfter: newElo
+      };
+
+      appData.elo = newElo;
+      appData.matches.unshift(matchEntry);
+      saveAppData();
+
+      playEsportsSound('confirm');
+      clearScreenshot();
+      resetMatchState();
+      syncAllUI();
+
+      const sign = eloDelta > 0 ? `+${eloDelta}` : `${eloDelta}`;
+      showToast(`Match recorded! ${outcome} on ${map} (${sign} ELO)`, outcome === 'Win' ? 'success' : 'info');
+      switchTab('profile');
+    }
+
+    /**
+     * ============================================================
+     * TAB 3: PROFILE — STATS, SETTINGS, JSON BACKUP & HISTORY
+     * ============================================================
+     */
+    function syncProfileUI() {
+      const lvl = getLevelInfo(appData.elo);
+
+      // Hero Card Header
+      document.getElementById('profile-nickname-display').textContent = appData.nickname;
+      document.getElementById('profile-elo-display').textContent = `${appData.elo} ELO`;
+      document.getElementById('profile-level-label').textContent = `Level ${lvl.level}`;
+
+      const badge = document.getElementById('profile-level-badge');
+      badge.textContent = lvl.level;
+      badge.style.backgroundColor = lvl.bg;
+      badge.style.color = lvl.text;
+
+      // Progress Bar to Next Level
+      const progressBar = document.getElementById('profile-progress-bar');
+      const minEloEl = document.getElementById('progress-min-elo');
+      const maxEloEl = document.getElementById('progress-max-elo');
+      const pctTextEl = document.getElementById('progress-percent-text');
+      const nextLvlTextEl = document.getElementById('profile-next-level-text');
+
+      if (lvl.level === 10) {
+        minEloEl.textContent = '1901 ELO';
+        maxEloEl.textContent = 'MAX';
+        pctTextEl.textContent = 'MAX LEVEL';
+        nextLvlTextEl.textContent = 'Highest Skill Tier Reached';
+        progressBar.style.width = '100%';
+      } else {
+        const nextThreshold = lvl.max + 1;
+        const span = nextThreshold - lvl.min;
+        const currentProgress = Math.max(0, appData.elo - lvl.min);
+        const pct = Math.min(100, Math.max(2, Math.round((currentProgress / span) * 100)));
+        const needed = nextThreshold - appData.elo;
+
+        minEloEl.textContent = `${lvl.min} ELO`;
+        maxEloEl.textContent = `${nextThreshold} ELO`;
+        pctTextEl.textContent = `${pct}%`;
+        nextLvlTextEl.textContent = `${needed} ELO to Level ${lvl.level + 1}`;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      // Aggregate Match Stats
+      const totalMatches = appData.matches.length;
+      const wins = appData.matches.filter(m => m.outcome === 'Win').length;
+      const losses = totalMatches - wins;
+      const winrate = totalMatches > 0 ? Math.round((wins / totalMatches) * 100) : 0;
+
+      let totalKills = 0;
+      let totalDeaths = 0;
+      let totalAssists = 0;
+      appData.matches.forEach(m => {
+        totalKills += Number(m.kills) || 0;
+        totalDeaths += Number(m.deaths) || 0;
+        totalAssists += Number(m.assists) || 0;
+      });
+
+      const kdRatio = totalDeaths > 0
+        ? (totalKills / totalDeaths).toFixed(2)
+        : totalKills.toFixed(2);
+
+      document.getElementById('stat-matches').textContent = totalMatches;
+      document.getElementById('stat-wl-sub').textContent = `${wins}W - ${losses}L`;
+      document.getElementById('stat-winrate').textContent = `${winrate}%`;
+      document.getElementById('stat-kd').textContent = kdRatio;
+      document.getElementById('stat-kda-sub').textContent = `${totalKills} / ${totalDeaths} / ${totalAssists}`;
+
+      // Settings Inputs
+      document.getElementById('setting-nickname').value = appData.nickname;
+      document.getElementById('setting-elo').value = appData.elo;
+      document.getElementById('setting-apikey').value = appData.apiKey;
+
+      // Match History List
+      renderMatchHistory();
+    }
+
+    function renderMatchHistory() {
+      const listEl = document.getElementById('match-history-list');
+      const countBadge = document.getElementById('history-count-badge');
+      countBadge.textContent = `${appData.matches.length} ${appData.matches.length === 1 ? 'Match' : 'Matches'}`;
+
+      if (appData.matches.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 border border-dashed border-[#333333] rounded-xl">
+            <div class="text-sm font-bold text-gray-300">No matches recorded yet</div>
+            <p class="text-xs text-gray-500 mt-1">Play a match in the Play tab or upload a scoreboard screenshot to start tracking your ELO.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = appData.matches.map(m => {
+        const isWin = m.outcome === 'Win';
+        const badgeClass = isWin
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+        const eloText = m.eloDelta >= 0 ? `+${m.eloDelta}` : `${m.eloDelta}`;
+        const eloColor = m.eloDelta >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const matchKd = m.deaths > 0 ? (m.kills / m.deaths).toFixed(2) : Number(m.kills).toFixed(2);
+        const formattedDate = formatMatchDate(m.date);
+
+        return `
+          <div class="bg-[#161616] border border-[#333333] rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="px-2.5 py-1.5 rounded-lg border text-xs font-display font-bold uppercase shrink-0 ${badgeClass}">
+                ${isWin ? 'WIN' : 'LOSS'}
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-base text-white truncate">${escapeHTML(m.map)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[#262626] text-[10px] font-bold text-gray-400">${escapeHTML(m.mode || '5v5')}</span>
+                  <span class="text-xs font-bold text-gray-300">${escapeHTML(m.score)}</span>
+                </div>
+                <div class="text-[11px] text-gray-400 mt-0.5">
+                  K/D/A: <strong class="text-gray-200">${m.kills}/${m.deaths}/${m.assists}</strong> (${matchKd} K/D) • ${formattedDate}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <div class="font-display font-bold text-lg ${eloColor}">${eloText}</div>
+                <div class="text-[10px] text-gray-500 font-semibold">${m.eloAfter} ELO</div>
+              </div>
+              <button type="button" onclick="deleteMatchEntry('${m.id}')" title="Delete match" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatMatchDate(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      } catch {
+        return '';
+      }
+    }
+
+    function deleteMatchEntry(matchId) {
+      const idx = appData.matches.findIndex(m => m.id === matchId);
+      if (idx === -1) return;
+
+      const removed = appData.matches[idx];
+      // Revert ELO delta from this match
+      appData.elo = Math.max(100, appData.elo - (Number(removed.eloDelta) || 0));
+      appData.matches.splice(idx, 1);
+
+      saveAppData();
+      syncAllUI();
+      showToast('Match removed and ELO adjusted.', 'info');
+    }
+
+    function saveProfileSettings() {
+      const nickInput = document.getElementById('setting-nickname').value.trim();
+      const eloInput = parseInt(document.getElementById('setting-elo').value, 10);
+      const keyInput = document.getElementById('setting-apikey').value.trim();
+
+      appData.nickname = nickInput || 'PlayerOne';
+      if (!isNaN(eloInput)) {
+        appData.elo = Math.max(100, Math.min(9999, eloInput));
+      }
+      appData.apiKey = keyInput;
+
+      saveAppData();
+      syncAllUI();
+      showToast('Profile settings & API key saved!', 'success');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('setting-apikey');
+      const btn = document.getElementById('btn-toggle-key');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    /**
+     * Cross-Device JSON Export & Import
+     */
+    function exportBackupJSON() {
+      const payload = {
+        app: 'FaceChillow',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: appData
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeNick = appData.nickname.replace(/[^a-z0-9_-]/gi, '_');
+      a.href = url;
+      a.download = `FaceChillow_${safeNick}_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Backup JSON downloaded!', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data ? parsed.data : parsed;
+
+          if (typeof imported.elo !== 'number' || !Array.isArray(imported.matches)) {
+            throw new Error('Invalid FaceChillow backup file format.');
+          }
+
+          appData = {
+            nickname: typeof imported.nickname === 'string' && imported.nickname.trim() ? imported.nickname.trim() : 'PlayerOne',
+            elo: Math.max(100, Math.round(imported.elo)),
+            apiKey: typeof imported.apiKey === 'string' ? imported.apiKey : appData.apiKey,
+            matches: imported.matches
+          };
+
+          saveAppData();
+          syncAllUI();
+          showToast('Profile & match history imported successfully!', 'success');
+        } catch (err) {
+          showToast(`Import failed: ${err.message}`, 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function promptResetAllData() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function executeResetAllData() {
+      appData = {
+        nickname: 'PlayerOne',
+        elo: 1000,
+        apiKey: appData.apiKey, // Preserve API key for convenience
+        matches: []
+      };
+      saveAppData();
+      resetMatchState();
+      syncAllUI();
+      closeResetModal();
+      showToast('All stats and match history have been reset to 1000 ELO.', 'info');
+    }
+  </script>
+</body>
+</html>
+```
