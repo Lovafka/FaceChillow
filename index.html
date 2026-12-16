@@ -1546,7 +1546,7 @@
             </div>
             <div class="field-group">
               <label class="field-label" for="settingsApiKey" data-i18n="label_api_key">Gemini API Key (Local)</label>
-              <input type="password" id="settingsApiKey" placeholder="AIzaSy..." />
+              <input type="password" id="settingsApiKey" placeholder="AIzaSy... / AQ...." />
             </div>
           </div>
 
@@ -2404,7 +2404,8 @@
           showToast(t("toast_select_shot"));
           return;
         }
-        if (!state.apiKey || !state.apiKey.trim()) {
+        const key = (state.apiKey || "").trim();
+        if (!key) {
           showToast(t("toast_need_api_key"));
           switchTab("profile");
           return;
@@ -2426,25 +2427,63 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
   "assists": number
 }`;
 
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
-          const res = await fetch(url, {
+        const payload = JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType: uploadedImageMime,
+                  data: uploadedImageBase64
+                }
+              }
+            ]
+          }]
+        });
+
+        async function callGeminiEndpoint(url, headers = { "Content-Type": "application/json" }) {
+          return fetch(url, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: promptText },
-                  {
-                    inline_data: {
-                      mime_type: uploadedImageMime,
-                      data: uploadedImageBase64
-                    }
-                  }
-                ]
-              }]
-            })
+            headers,
+            body: payload
           });
+        }
+
+        try {
+          const encodedKey = encodeURIComponent(key);
+          const isVertexAqKey = key.toUpperCase().startsWith("AQ.");
+
+          const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodedKey}`;
+          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodedKey}`;
+
+          let res;
+          if (isVertexAqKey) {
+            res = await callGeminiEndpoint(vertexUrl);
+            if (!res.ok && [400, 401, 403, 404].includes(res.status)) {
+              res = await callGeminiEndpoint(geminiUrl);
+            }
+            if (!res.ok && [400, 401, 403, 404].includes(res.status)) {
+              res = await callGeminiEndpoint(
+                "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
+                {
+                  "Content-Type": "application/json",
+                  "x-goog-api-key": key
+                }
+              );
+            }
+            if (!res.ok && [400, 401, 403, 404].includes(res.status)) {
+              res = await callGeminiEndpoint(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                {
+                  "Content-Type": "application/json",
+                  "x-goog-api-key": key
+                }
+              );
+            }
+          } else {
+            res = await callGeminiEndpoint(geminiUrl);
+          }
 
           if (!res.ok) {
             throw new Error(`API Error (${res.status})`);
@@ -2926,4 +2965,4 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
     })();
   </script>
 </body>
-</html> 
+</html>
