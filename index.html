@@ -192,7 +192,7 @@
       flex-direction: column;
     }
 
-    /* Header */
+    /* Header (Compact & Non-overlapping on narrow mobile screens) */
     .top-header {
       position: sticky;
       top: 0;
@@ -200,7 +200,7 @@
       width: 100%;
       background-color: #161616;
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -210,27 +210,27 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .brand-logo {
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       background: linear-gradient(135deg, #FF5500, #FF8033);
-      border-radius: 8px;
+      border-radius: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 13px;
       color: #fff;
       letter-spacing: -0.5px;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: -0.3px;
       color: var(--text-primary);
@@ -244,8 +244,9 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 1;
     }
 
     .lang-toggle-btn {
@@ -253,16 +254,18 @@
       border: 1px solid var(--border);
       color: var(--text-primary);
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 4px 8px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       cursor: pointer;
       white-space: nowrap;
-      min-height: 30px;
+      min-height: 26px;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 2px;
     }
 
     .lang-toggle-btn span.active-lang {
@@ -272,26 +275,65 @@
     .header-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 3px 10px 3px 6px;
-      font-size: 12px;
+      padding: 2px 8px 2px 4px;
+      font-size: 11px;
       font-weight: 700;
+      min-width: 0;
+      max-width: 155px;
+    }
+
+    .header-pill .level-badge.sm {
+      width: 21px;
+      height: 21px;
+      font-size: 11px;
+      border-width: 1.6px;
       flex-shrink: 0;
-      max-width: 175px;
     }
 
     #headerNickname {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .header-elo {
       color: var(--accent);
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 400px) {
+      .top-header {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+      .brand {
+        gap: 8px;
+      }
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+      .brand-title {
+        font-size: 17px;
+      }
+      .lang-toggle-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+        min-height: 28px;
+      }
+      .header-pill {
+        padding: 3px 10px 3px 5px;
+        font-size: 12px;
+        max-width: 185px;
+      }
     }
 
     /* Desktop Top Nav */
@@ -1193,7 +1235,7 @@
 
     <div class="header-actions">
       <button type="button" class="lang-toggle-btn" id="headerLangBtn" aria-label="Switch Language">
-        <span id="langOptEn" class="active-lang">EN</span> / <span id="langOptRu">RU</span>
+        <span id="langOptEn" class="active-lang">EN</span><span>/</span><span id="langOptRu">RU</span>
       </button>
 
       <div class="header-pill">
@@ -2884,4 +2926,4 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
     })();
   </script>
 </body>
-          </html>s
+            </html>
