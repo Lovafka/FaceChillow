@@ -1407,12 +1407,12 @@
               <input type="number" id="killsInput" min="0" max="99" value="18" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="deathsInput" data-i18n="label_deaths">Deaths</label>
-              <input type="number" id="deathsInput" min="0" max="99" value="12" />
-            </div>
-            <div class="field-group">
               <label class="field-label" for="assistsInput" data-i18n="label_assists">Assists</label>
               <input type="number" id="assistsInput" min="0" max="99" value="4" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="deathsInput" data-i18n="label_deaths">Deaths</label>
+              <input type="number" id="deathsInput" min="0" max="99" value="12" />
             </div>
           </div>
 
@@ -2417,14 +2417,15 @@
 
         const promptText = `You are analyzing a post-match scoreboard screenshot from the mobile shooter game StandChillow.
 Locate the player named "${state.nickname}" on the scoreboard.
+IMPORTANT: The 3 combat stat columns on the StandChillow scoreboard are ordered left-to-right as: Kills (Убийства), Assists (Помощь), Deaths (Смерти) [K / A / D]. Map the first number to kills, the middle number to assists, and the third number to deaths.
 Return ONLY valid JSON (no markdown fences) with these exact keys:
 {
   "outcome": "Win" or "Loss",
   "score": "round score like 13-8",
   "map": "one of ${ALL_MAPS.join(", ")} if visible, otherwise empty string",
   "kills": number,
-  "deaths": number,
-  "assists": number
+  "assists": number,
+  "deaths": number
 }`;
 
         const payload = JSON.stringify({
@@ -2512,11 +2513,11 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
           if (Number.isFinite(Number(parsed.kills))) {
             document.getElementById("killsInput").value = Number(parsed.kills);
           }
-          if (Number.isFinite(Number(parsed.deaths))) {
-            document.getElementById("deathsInput").value = Number(parsed.deaths);
-          }
           if (Number.isFinite(Number(parsed.assists))) {
             document.getElementById("assistsInput").value = Number(parsed.assists);
+          }
+          if (Number.isFinite(Number(parsed.deaths))) {
+            document.getElementById("deathsInput").value = Number(parsed.deaths);
           }
 
           entrySourceState = "ai";
@@ -2839,7 +2840,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
                   <span class="badge-pill">${m.mode || "5v5"}</span>
                 </div>
                 <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
-                  K/D/A: <strong style="color: #fff;">${m.kills}/${m.deaths}/${m.assists}</strong> ${d ? "&bull; " + d : ""}
+                  K/A/D: <strong style="color: #fff;">${m.kills}/${m.assists}/${m.deaths}</strong> ${d ? "&bull; " + d : ""}
                 </div>
               </div>
               <div style="text-align: right; flex-shrink: 0;">
