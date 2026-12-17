@@ -105,7 +105,6 @@
 
         // 5. Bold geometric white "FC" monogram
         ctx.fillStyle = "#FFFFFF";
-        // Letter F
         ctx.beginPath();
         ctx.moveTo(164, 204);
         ctx.lineTo(246, 204);
@@ -120,7 +119,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Letter C (sharp esports angular C)
         ctx.beginPath();
         ctx.moveTo(346, 204);
         ctx.lineTo(274, 204);
@@ -211,7 +209,9 @@
     .elo-breakdown strong,
     .elo-breakdown-total span,
     .modal-timer,
-    #profileEloBig {
+    #profileEloBig,
+    .quest-reward,
+    .quest-progress-text {
       font-variant-numeric: tabular-nums;
     }
 
@@ -688,6 +688,26 @@
       width: auto;
     }
 
+    .btn-card-share {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 11px;
+      width: auto;
+      gap: 5px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 85, 0, 0.14);
+      border: 1px solid rgba(255, 85, 0, 0.42);
+      color: #FF8238;
+      text-transform: none;
+      letter-spacing: 0.1px;
+    }
+
+    .btn-card-share:hover:not(:disabled) {
+      background: rgba(255, 85, 0, 0.24);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
     /* Mode Selector */
     .mode-grid {
       display: grid;
@@ -795,6 +815,102 @@
       font-size: 15px;
       font-weight: 800;
       margin-top: 2px;
+    }
+
+    /* Daily Quests Widget */
+    .quests-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quest-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .quest-item.completed {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), var(--bg-input));
+    }
+
+    .quest-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quest-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .quest-right-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .quest-reward {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .quest-item.completed .quest-reward {
+      background: var(--win-dim);
+      color: var(--win);
+    }
+
+    .quest-bottom {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quest-progress-track {
+      flex: 1 1 auto;
+      height: 7px;
+      background: #0D0D10;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .quest-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #FF8533);
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .quest-item.completed .quest-progress-fill {
+      background: var(--win);
+    }
+
+    .quest-progress-text {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .quest-item.completed .quest-progress-text {
+      color: var(--win);
     }
 
     /* Searching Animation */
@@ -1031,6 +1147,19 @@
       font-weight: 800;
       font-size: 15px;
       color: var(--text-primary);
+    }
+
+    /* Post-Confirm Share Banner */
+    .post-confirm-banner {
+      background: linear-gradient(135deg, rgba(255, 85, 0, 0.14), rgba(24, 24, 28, 0.96));
+      border: 1px solid rgba(255, 85, 0, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* Profile Hero & 1:1 Avatar System */
@@ -1350,7 +1479,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 420px;
+      max-height: 440px;
       overflow-y: auto;
     }
 
@@ -1364,6 +1493,7 @@
       border-left: 4px solid var(--border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
+      flex-wrap: wrap;
     }
 
     .history-item.win {
@@ -1372,6 +1502,13 @@
 
     .history-item.loss {
       border-left-color: var(--loss);
+    }
+
+    .history-right-col {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
     }
 
     .reset-footer-box {
@@ -1573,6 +1710,15 @@
       .container {
         max-width: 1100px;
       }
+      #tab-play.active {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+        gap: 20px;
+      }
+      #tab-play.active > .card.full-span-play {
+        grid-column: 1 / -1;
+      }
       #tab-upload.active {
         display: grid;
         grid-template-columns: 1fr 1.08fr;
@@ -1677,8 +1823,17 @@
         </div>
       </div>
 
+      <!-- Daily Quests Widget -->
+      <div class="card" id="dailyQuestsCard">
+        <div class="card-header">
+          <div class="card-title" data-i18n="daily_quests">Daily Quests</div>
+          <span class="badge-pill orange" id="dailyQuestsDateBadge">YYYY-MM-DD</span>
+        </div>
+        <div class="quests-list" id="dailyQuestsList"></div>
+      </div>
+
       <!-- Map Veto Card -->
-      <div class="card hidden" id="vetoCard">
+      <div class="card full-span-play hidden" id="vetoCard">
         <div class="card-header">
           <div class="card-title" data-i18n="map_veto">Map Veto</div>
           <span class="badge-pill orange" id="vetoModeBadge">5v5</span>
@@ -1696,7 +1851,7 @@
       </div>
 
       <!-- Match Ready Card -->
-      <div class="card ready-card hidden" id="matchReadyCard">
+      <div class="card full-span-play ready-card hidden" id="matchReadyCard">
         <div class="card-header">
           <div class="card-title" style="color: var(--win);" data-i18n="match_ready">Match Ready</div>
           <span class="badge-pill win" id="readyMapBadge">Sandstone</span>
@@ -1815,6 +1970,22 @@
           </div>
 
           <button type="button" class="btn btn-primary" id="confirmSaveMatchBtn" data-i18n="confirm_update_elo">Confirm &amp; Update ELO</button>
+
+          <!-- Instant Share Card Prompt Right After Confirming -->
+          <div class="post-confirm-banner hidden" id="postConfirmShareBox">
+            <div>
+              <div style="font-size: 13px; font-weight: 800; color: #fff;" id="postConfirmSummaryText">Match Confirmed!</div>
+              <div style="font-size: 11.5px; color: var(--text-secondary);" id="postConfirmQuestBonusText"></div>
+            </div>
+            <button type="button" class="btn-card-share" id="postConfirmDownloadCardBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span data-i18n="download_card_btn">Download Card</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -2055,6 +2226,7 @@
     (function () {
       const STORAGE_KEY = "facechillow_data_v1";
       const LANG_KEY = "facechillow_lang_v1";
+      const QUESTS_KEY = "facechillow_daily_quests_v1";
 
       const MAP_POOLS = {
         standard: ["Prison", "Hanami", "Rust", "Dune", "Breeze", "Province", "Sandstone"],
@@ -2074,6 +2246,87 @@
         { level: 8, min: 1501, max: 1700 },
         { level: 9, min: 1701, max: 1900 },
         { level: 10, min: 1901, max: 99999 }
+      ];
+
+      const QUEST_POOL = [
+        {
+          id: "win_2_matches",
+          type: "wins",
+          target: 2,
+          reward: 15,
+          en: "Win 2 matches today",
+          ru: "Победить в 2 матчах за день"
+        },
+        {
+          id: "kills_35_day",
+          type: "kills",
+          target: 35,
+          reward: 15,
+          en: "Get 35 kills in matches today",
+          ru: "Сделать 35 фрагов за день"
+        },
+        {
+          id: "kd_130_match",
+          type: "kd_match",
+          target: 1,
+          thresholdKd: 1.3,
+          reward: 15,
+          en: "Play a match with K/D above 1.30",
+          ru: "Сыграть матч с K/D выше 1.30"
+        },
+        {
+          id: "play_3_matches",
+          type: "plays",
+          target: 3,
+          reward: 10,
+          en: "Play 3 matches today",
+          ru: "Сыграть 3 матча за день"
+        },
+        {
+          id: "win_map_sandstone",
+          type: "win_map",
+          target: 1,
+          map: "Sandstone",
+          reward: 15,
+          en: "Win a match on Sandstone",
+          ru: "Выиграть на карте Sandstone"
+        },
+        {
+          id: "win_map_dune",
+          type: "win_map",
+          target: 1,
+          map: "Dune",
+          reward: 15,
+          en: "Win a match on Dune",
+          ru: "Выиграть на карте Dune"
+        },
+        {
+          id: "win_map_province",
+          type: "win_map",
+          target: 1,
+          map: "Province",
+          reward: 15,
+          en: "Win a match on Province",
+          ru: "Выиграть на карте Province"
+        },
+        {
+          id: "kills_20_single",
+          type: "kills_single",
+          target: 1,
+          thresholdKills: 20,
+          reward: 20,
+          en: "Drop 20+ kills in a single match",
+          ru: "Сделать 20+ фрагов за один матч"
+        },
+        {
+          id: "win_streak_2_day",
+          type: "wins_day_alt",
+          target: 1,
+          thresholdWins: 1,
+          reward: 10,
+          en: "Claim 1 victory today",
+          ru: "Одержать 1 победу за день"
+        }
       ];
 
       const I18N = {
@@ -2096,6 +2349,13 @@
           searching_servers: "Searching StandChillow Servers...",
           queue_label: "Queue: {mode} {type}",
           cancel: "Cancel",
+          daily_quests: "Daily Quests",
+          quest_done: "Completed",
+          quest_bonus_claimed: "Quest bonus +{bonus} ELO!",
+          post_confirm_title: "Match Recorded ({delta} ELO)",
+          post_confirm_quests: "Daily Quest Bonus: +{bonus} ELO",
+          download_card_btn: "Download Card",
+          toast_card_downloaded: "Match card PNG downloaded!",
           map_veto: "Map Veto",
           current_turn: "Current Turn",
           your_turn_ban: "Your Turn to Ban",
@@ -2234,6 +2494,13 @@
           searching_servers: "Поиск серверов StandChillow...",
           queue_label: "Режим: {mode} {type}",
           cancel: "Отмена",
+          daily_quests: "Ежедневные задания",
+          quest_done: "Выполнено",
+          quest_bonus_claimed: "Бонус за квест +{bonus} ELO!",
+          post_confirm_title: "Матч записан ({delta} ELO)",
+          post_confirm_quests: "Бонус заданий: +{bonus} ELO",
+          download_card_btn: "Скачать карточку",
+          toast_card_downloaded: "Карточка матча PNG скачана!",
           map_veto: "Выбор карты (Veto)",
           current_turn: "Текущий ход",
           your_turn_ban: "Ваш ход: забаньте карту",
@@ -2366,6 +2633,10 @@
 
       let currentLang = loadLang();
       let state = loadState();
+      let dailyQuestsState = loadOrGenerateDailyQuests();
+      let lastConfirmedMatchId = null;
+      let lastConfirmedQuestBonus = 0;
+
       let selectedMode = "5v5";
       let activeStatsPool = "standard";
       let entrySourceState = "ready";
@@ -2392,6 +2663,407 @@
         startX: 0,
         startY: 0
       };
+
+      function getLocalDateKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function seededRandom(seedStr) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return function () {
+          h += 0x6D2B79F5;
+          let t = Math.imul(h ^ (h >>> 15), 1 | h);
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function generateQuestsForDate(dateKey) {
+        const rng = seededRandom("facechillow-quests-" + dateKey);
+        const indices = QUEST_POOL.map((_, idx) => idx);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = tmp;
+        }
+        const picked = indices.slice(0, 3).map((idx) => {
+          const tpl = QUEST_POOL[idx];
+          return {
+            id: tpl.id,
+            progress: 0,
+            completed: false,
+            reward: tpl.reward
+          };
+        });
+        return {
+          date: dateKey,
+          quests: picked
+        };
+      }
+
+      function loadOrGenerateDailyQuests() {
+        const today = getLocalDateKey();
+        try {
+          const raw = localStorage.getItem(QUESTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.date === today && Array.isArray(parsed.quests) && parsed.quests.length === 3) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        const fresh = generateQuestsForDate(today);
+        saveDailyQuests(fresh);
+        return fresh;
+      }
+
+      function saveDailyQuests(qData = dailyQuestsState) {
+        try {
+          localStorage.setItem(QUESTS_KEY, JSON.stringify(qData));
+        } catch (e) {}
+      }
+
+      function getQuestTemplate(id) {
+        return QUEST_POOL.find((q) => q.id === id) || null;
+      }
+
+      function applyMatchToDailyQuests(matchRecord) {
+        const today = getLocalDateKey();
+        if (dailyQuestsState.date !== today) {
+          dailyQuestsState = generateQuestsForDate(today);
+        }
+
+        const kd = matchRecord.deaths === 0 ? matchRecord.kills : matchRecord.kills / matchRecord.deaths;
+        let bonusEarned = 0;
+
+        dailyQuestsState.quests.forEach((q) => {
+          const tpl = getQuestTemplate(q.id);
+          if (!tpl || q.completed) return;
+
+          if (tpl.type === "wins" && matchRecord.outcome === "Win") {
+            q.progress = Math.min(tpl.target, q.progress + 1);
+          } else if (tpl.type === "kills") {
+            q.progress = Math.min(tpl.target, q.progress + (Number(matchRecord.kills) || 0));
+          } else if (tpl.type === "kd_match" && kd > (tpl.thresholdKd || 1.3)) {
+            q.progress = Math.min(tpl.target, q.progress + 1);
+          } else if (tpl.type === "plays") {
+            q.progress = Math.min(tpl.target, q.progress + 1);
+          } else if (tpl.type === "win_map" && matchRecord.outcome === "Win" && matchRecord.map === tpl.map) {
+            q.progress = Math.min(tpl.target, q.progress + 1);
+          } else if (tpl.type === "kills_single" && (Number(matchRecord.kills) || 0) >= (tpl.thresholdKills || 20)) {
+            q.progress = Math.min(tpl.target, q.progress + 1);
+          } else if (tpl.type === "wins_day_alt" && matchRecord.outcome === "Win") {
+            q.progress = Math.min(tpl.target, q.progress + 1);
+          }
+
+          if (q.progress >= tpl.target) {
+            q.progress = tpl.target;
+            q.completed = true;
+            bonusEarned += Number(q.reward) || 0;
+          }
+        });
+
+        saveDailyQuests(dailyQuestsState);
+        return bonusEarned;
+      }
+
+      function renderDailyQuests() {
+        const today = getLocalDateKey();
+        if (dailyQuestsState.date !== today) {
+          dailyQuestsState = generateQuestsForDate(today);
+          saveDailyQuests(dailyQuestsState);
+        }
+
+        const badge = document.getElementById("dailyQuestsDateBadge");
+        if (badge) badge.textContent = dailyQuestsState.date;
+
+        const list = document.getElementById("dailyQuestsList");
+        if (!list) return;
+
+        list.innerHTML = dailyQuestsState.quests.map((q) => {
+          const tpl = getQuestTemplate(q.id);
+          if (!tpl) return "";
+          const title = currentLang === "ru" ? tpl.ru : tpl.en;
+          const pct = Math.min(100, Math.max(0, (q.progress / tpl.target) * 100));
+          const statusLabel = q.completed ? t("quest_done") : `${q.progress}/${tpl.target}`;
+
+          return `
+            <div class="quest-item ${q.completed ? "completed" : ""}">
+              <div class="quest-top">
+                <div class="quest-title">${title}</div>
+                <div class="quest-right-meta">
+                  <span class="quest-reward">+${q.reward} ELO</span>
+                </div>
+              </div>
+              <div class="quest-bottom">
+                <div class="quest-progress-track">
+                  <div class="quest-progress-fill" style="width: ${pct.toFixed(1)}%;"></div>
+                </div>
+                <span class="quest-progress-text">${statusLabel}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // HTML5 Canvas Match Card Generator (800x420 PNG)
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function loadImageForCanvas(src) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      async function generateAndDownloadMatchCard(matchObj) {
+        if (!matchObj) return;
+        const width = 800;
+        const height = 420;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const isWin = matchObj.outcome === "Win";
+        const accentStatus = isWin ? "#22C55E" : "#EF4444";
+        const accentOrange = "#FF5500";
+
+        // 1. Dark FACEIT-inspired card background
+        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, "#141418");
+        bgGrad.addColorStop(0.55, "#19191E");
+        bgGrad.addColorStop(1, "#111115");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle orange & win/loss ambient glow
+        const glowOrange = ctx.createRadialGradient(140, 60, 20, 140, 60, 320);
+        glowOrange.addColorStop(0, "rgba(255, 85, 0, 0.16)");
+        glowOrange.addColorStop(1, "rgba(255, 85, 0, 0)");
+        ctx.fillStyle = glowOrange;
+        ctx.fillRect(0, 0, width, height);
+
+        const glowOutcome = ctx.createRadialGradient(670, 130, 15, 670, 130, 280);
+        glowOutcome.addColorStop(0, isWin ? "rgba(34, 197, 94, 0.15)" : "rgba(239, 68, 68, 0.16)");
+        glowOutcome.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glowOutcome;
+        ctx.fillRect(0, 0, width, height);
+
+        // Outer border + top win/loss indicator bar
+        ctx.strokeStyle = "#2E2E37";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, width - 2, height - 2);
+
+        ctx.fillStyle = accentStatus;
+        ctx.fillRect(0, 0, width, 6);
+
+        // 2. Brand logo ("FC FaceChillow")
+        roundRectPath(ctx, 28, 24, 38, 38, 9);
+        const logoGrad = ctx.createLinearGradient(28, 24, 66, 62);
+        logoGrad.addColorStop(0, "#FF5500");
+        logoGrad.addColorStop(1, "#FF8533");
+        ctx.fillStyle = logoGrad;
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 17px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("FC", 47, 44);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 20px Inter, sans-serif";
+        ctx.fillText("Face", 76, 49);
+        const faceWidth = ctx.measureText("Face").width;
+        ctx.fillStyle = accentOrange;
+        ctx.fillText("Chillow", 76 + faceWidth, 49);
+
+        // Win / Loss badge top right
+        const outcomeLabel = isWin
+          ? (currentLang === "ru" ? "ПОБЕДА" : "VICTORY")
+          : (currentLang === "ru" ? "ПОРАЖЕНИЕ" : "DEFEAT");
+        roundRectPath(ctx, width - 166, 24, 138, 36, 18);
+        ctx.fillStyle = isWin ? "rgba(34, 197, 94, 0.18)" : "rgba(239, 68, 68, 0.18)";
+        ctx.fill();
+        ctx.strokeStyle = accentStatus;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = accentStatus;
+        ctx.font = "800 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(outcomeLabel, width - 97, 47);
+        ctx.textAlign = "left";
+
+        // 3. Player Avatar + Nickname + Level
+        const avatarUrl = state.avatar || generateDefaultAvatarSvg(state.nickname);
+        const avatarImg = await loadImageForCanvas(avatarUrl);
+        const avX = 28;
+        const avY = 84;
+        const avSize = 68;
+
+        ctx.save();
+        roundRectPath(ctx, avX, avY, avSize, avSize, 14);
+        ctx.clip();
+        if (avatarImg) {
+          ctx.drawImage(avatarImg, avX, avY, avSize, avSize);
+        } else {
+          ctx.fillStyle = accentOrange;
+          ctx.fillRect(avX, avY, avSize, avSize);
+        }
+        ctx.restore();
+
+        roundRectPath(ctx, avX, avY, avSize, avSize, 14);
+        ctx.strokeStyle = accentOrange;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        const lvlInfo = getLevelInfo(Number(matchObj.eloAfter) || state.elo);
+        const isCalMatch = (state.matches.length <= 10);
+        const lvlText = isCalMatch ? "?" : `LVL ${lvlInfo.level}`;
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 28px Inter, sans-serif";
+        const nickClipped = (state.nickname || "Player").slice(0, 18);
+        ctx.fillText(nickClipped, 110, 115);
+
+        // Level pill next to nickname
+        const nickW = Math.min(260, ctx.measureText(nickClipped).width);
+        const badgeX = 110 + nickW + 12;
+        roundRectPath(ctx, badgeX, 94, 68, 26, 13);
+        ctx.fillStyle = "rgba(255, 85, 0, 0.18)";
+        ctx.fill();
+        ctx.strokeStyle = accentOrange;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#FF8533";
+        ctx.font = "800 12px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(lvlText, badgeX + 34, 111);
+        ctx.textAlign = "left";
+
+        // Mode & Map subtitle
+        const modeLabel = `${matchObj.mode || "5v5"} • ${matchObj.map || "Sandstone"}`;
+        ctx.fillStyle = "#A6A6B0";
+        ctx.font = "700 15px Inter, sans-serif";
+        ctx.fillText(modeLabel, 110, 143);
+
+        // 4. Score & ELO Change Block (Right side)
+        const scoreStr = matchObj.score || (isWin ? "13-8" : "8-13");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 46px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(scoreStr, width - 28, 124);
+
+        const deltaVal = Number(matchObj.eloChange) || 0;
+        const deltaStr = `${deltaVal >= 0 ? "+" : ""}${deltaVal} ELO`;
+        const finalEloStr = matchObj.eloAfter ? `${matchObj.eloAfter} ELO` : `${state.elo} ELO`;
+
+        ctx.fillStyle = deltaVal >= 0 ? "#22C55E" : "#EF4444";
+        ctx.font = "900 21px Inter, sans-serif";
+        ctx.fillText(deltaStr, width - 28, 154);
+
+        ctx.fillStyle = "#A6A6B0";
+        ctx.font = "700 13px Inter, sans-serif";
+        ctx.fillText(finalEloStr, width - 28, 176);
+        ctx.textAlign = "left";
+
+        // Divider line
+        ctx.strokeStyle = "#292932";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(28, 198);
+        ctx.lineTo(width - 28, 198);
+        ctx.stroke();
+
+        // 5. Four Stat Boxes: Kills, Assists, Deaths, K/D Ratio
+        const kills = Number(matchObj.kills) || 0;
+        const assists = Number(matchObj.assists) || 0;
+        const deaths = Number(matchObj.deaths) || 0;
+        const kdVal = deaths === 0 ? kills.toFixed(2) : (kills / deaths).toFixed(2);
+
+        const statCards = [
+          { label: "KILLS", value: String(kills), color: "#FFFFFF" },
+          { label: "ASSISTS", value: String(assists), color: "#FFFFFF" },
+          { label: "DEATHS", value: String(deaths), color: "#FFFFFF" },
+          { label: "K/D RATIO", value: kdVal, color: Number(kdVal) >= 1.0 ? "#22C55E" : "#EF4444" }
+        ];
+
+        const gap = 14;
+        const totalBoxW = width - 56 - gap * 3;
+        const boxW = totalBoxW / 4;
+        const boxH = 146;
+        const boxY = 220;
+
+        statCards.forEach((sc, i) => {
+          const bx = 28 + i * (boxW + gap);
+          roundRectPath(ctx, bx, boxY, boxW, boxH, 12);
+          ctx.fillStyle = "#131317";
+          ctx.fill();
+          ctx.strokeStyle = i === 3 ? "rgba(255, 85, 0, 0.35)" : "#292932";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = "#8E8E9A";
+          ctx.font = "800 12px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(sc.label, bx + boxW / 2, boxY + 42);
+
+          ctx.fillStyle = sc.color;
+          ctx.font = "900 34px Inter, sans-serif";
+          ctx.fillText(sc.value, bx + boxW / 2, boxY + 98);
+        });
+
+        // Footer watermark
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#6E6E78";
+        ctx.font = "700 12px Inter, sans-serif";
+        ctx.fillText("STANDCHILLOW COMPETITIVE HUB • FACECHILLOW", 28, height - 18);
+
+        ctx.textAlign = "right";
+        const dateLabel = matchObj.date
+          ? new Date(matchObj.date).toLocaleDateString(currentLang === "ru" ? "ru-RU" : "en-US")
+          : getLocalDateKey();
+        ctx.fillText(dateLabel, width - 28, height - 18);
+
+        // Trigger PNG download
+        const pngUrl = canvas.toDataURL("image/png");
+        const safeMap = (matchObj.map || "match").toLowerCase().replace(/[^a-z0-9]/g, "_");
+        const a = document.createElement("a");
+        a.href = pngUrl;
+        a.download = `facechillow-${safeMap}-${scoreStr.replace(/[^0-9-]/g, "")}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(t("toast_card_downloaded"));
+      }
 
       function generateDefaultAvatarSvg(nickname) {
         const letter = (nickname || "P").trim().charAt(0).toUpperCase() || "P";
@@ -2474,7 +3146,7 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+        el._timer = setTimeout(() => el.classList.remove("show"), 2800);
       }
 
       // Level & Calibration Helpers
@@ -2592,6 +3264,27 @@
         }
       }
 
+      function updatePostConfirmBanner() {
+        const box = document.getElementById("postConfirmShareBox");
+        if (!box) return;
+        const m = state.matches.find((item) => item.id === lastConfirmedMatchId);
+        if (!m) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+        const deltaStr = `${m.eloChange >= 0 ? "+" : ""}${m.eloChange}`;
+        document.getElementById("postConfirmSummaryText").textContent = t("post_confirm_title", { delta: deltaStr });
+        const qEl = document.getElementById("postConfirmQuestBonusText");
+        if (lastConfirmedQuestBonus > 0) {
+          qEl.textContent = t("post_confirm_quests", { bonus: lastConfirmedQuestBonus });
+          qEl.classList.remove("hidden");
+        } else {
+          qEl.textContent = "";
+          qEl.classList.add("hidden");
+        }
+      }
+
       function updateMatchReadyTexts(mapName) {
         document.getElementById("readyMapBadge").textContent = mapName;
         document.getElementById("readyDescParagraph").innerHTML = t("ready_desc", {
@@ -2626,7 +3319,9 @@
         }
 
         updateEntrySourceBadge();
+        updatePostConfirmBanner();
         renderActivePoolPreview();
+        renderDailyQuests();
         if (!document.getElementById("vetoCard").classList.contains("hidden")) {
           renderVeto();
         }
@@ -3087,7 +3782,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         document.getElementById(id).addEventListener("change", updateEloPreviewBox);
       });
 
-      // Confirm & Save Match
+      // Confirm & Save Match + Daily Quests Bonus
       document.getElementById("confirmSaveMatchBtn").addEventListener("click", () => {
         const map = document.getElementById("matchMapSelect").value;
         const outcome = document.getElementById("matchOutcomeSelect").value;
@@ -3098,9 +3793,8 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         const assists = Math.max(0, Math.round(Number(document.getElementById("assistsInput").value) || 0));
 
         const calc = calculateMatchElo(outcome, kills, deaths);
-        const newElo = Math.max(100, state.elo + calc.total);
 
-        const matchRecord = {
+        const draftRecord = {
           id: Date.now(),
           date: new Date().toISOString(),
           map,
@@ -3111,20 +3805,41 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
           deaths,
           assists,
           eloChange: calc.total,
-          eloAfter: newElo
+          eloAfter: Math.max(100, state.elo + calc.total),
+          questBonus: 0
         };
 
+        const questBonus = applyMatchToDailyQuests(draftRecord);
+        const totalDelta = calc.total + questBonus;
+        const newElo = Math.max(100, state.elo + totalDelta);
+
+        draftRecord.eloChange = totalDelta;
+        draftRecord.eloAfter = newElo;
+        draftRecord.questBonus = questBonus;
+
         state.elo = newElo;
-        state.matches.unshift(matchRecord);
+        state.matches.unshift(draftRecord);
+        lastConfirmedMatchId = draftRecord.id;
+        lastConfirmedQuestBonus = questBonus;
         saveState();
 
         activeStatsPool = MAP_POOLS.duel.includes(map) ? "duel" : "standard";
         syncMapStatsTabs();
+        renderDailyQuests();
         renderAll();
+        updatePostConfirmBanner();
 
-        const deltaFormatted = `${calc.total >= 0 ? "+" : ""}${calc.total}`;
-        showToast(t("toast_match_saved", { delta: deltaFormatted }));
-        switchTab("profile");
+        const deltaFormatted = `${totalDelta >= 0 ? "+" : ""}${totalDelta}`;
+        if (questBonus > 0) {
+          showToast(`${t("toast_match_saved", { delta: deltaFormatted })} • ${t("quest_bonus_claimed", { bonus: questBonus })}`);
+        } else {
+          showToast(t("toast_match_saved", { delta: deltaFormatted }));
+        }
+      });
+
+      document.getElementById("postConfirmDownloadCardBtn").addEventListener("click", () => {
+        const m = state.matches.find((item) => item.id === lastConfirmedMatchId) || state.matches[0];
+        if (m) generateAndDownloadMatchCard(m);
       });
 
       // 1:1 Avatar Upload & Interactive Square Cropper
@@ -3328,7 +4043,10 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
           apiKey: currentApiKey,
           matches: []
         };
+        lastConfirmedMatchId = null;
+        lastConfirmedQuestBonus = 0;
         saveState();
+        updatePostConfirmBanner();
         renderAll();
         showToast(t("toast_reset_done"));
       }
@@ -3460,7 +4178,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         }).join("");
       }
 
-      // Render Match History
+      // Render Match History with Share Match Card Button
       function renderMatchHistory() {
         const list = document.getElementById("matchHistoryList");
         if (state.matches.length === 0) {
@@ -3468,12 +4186,13 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
           return;
         }
 
-        list.innerHTML = state.matches.map((m) => {
+        list.innerHTML = state.matches.map((m, idx) => {
           const isWin = m.outcome === "Win";
           const outcomeLabel = isWin ? t("opt_win") : t("opt_loss");
           const delta = Number(m.eloChange) || 0;
           const deltaStr = `${delta >= 0 ? "+" : ""}${delta}`;
           const d = m.date ? new Date(m.date).toLocaleDateString(currentLang === "ru" ? "ru-RU" : "en-US") : "";
+          const qBonusTag = m.questBonus > 0 ? ` <span class="badge-pill orange">+${m.questBonus} Q</span>` : "";
 
           return `
             <div class="history-item ${isWin ? "win" : "loss"}">
@@ -3481,19 +4200,37 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                   <strong style="font-size: 15px;">${m.map || "Unknown"}</strong>
                   <span class="badge-pill ${isWin ? "win" : "loss"}">${outcomeLabel} ${m.score || ""}</span>
-                  <span class="badge-pill">${m.mode || "5v5"}</span>
+                  <span class="badge-pill">${m.mode || "5v5"}</span>${qBonusTag}
                 </div>
                 <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
                   K/A/D: <strong style="color: #fff;">${m.kills}/${m.assists}/${m.deaths}</strong> ${d ? "&bull; " + d : ""}
                 </div>
               </div>
-              <div style="text-align: right; flex-shrink: 0;">
-                <div style="font-size: 16px; font-weight: 900; color: ${delta >= 0 ? "var(--win)" : "var(--loss)"};">${deltaStr} ELO</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">${m.eloAfter ?? ""} ELO</div>
+              <div class="history-right-col">
+                <button type="button" class="btn-card-share share-match-card-btn" data-match-idx="${idx}" title="${t("download_card_btn")}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>${t("download_card_btn")}</span>
+                </button>
+                <div style="text-align: right; flex-shrink: 0;">
+                  <div style="font-size: 16px; font-weight: 900; color: ${delta >= 0 ? "var(--win)" : "var(--loss)"};">${deltaStr} ELO</div>
+                  <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">${m.eloAfter ?? ""} ELO</div>
+                </div>
               </div>
             </div>
           `;
         }).join("");
+
+        list.querySelectorAll(".share-match-card-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-match-idx"));
+            const matchObj = state.matches[idx];
+            if (matchObj) generateAndDownloadMatchCard(matchObj);
+          });
+        });
       }
 
       // Master UI Sync
@@ -3600,6 +4337,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
         document.getElementById("settingsLanguage").value = currentLang;
 
         updateEloPreviewBox();
+        renderDailyQuests();
         renderEloChart();
         renderMapStats();
         renderMatchHistory();
