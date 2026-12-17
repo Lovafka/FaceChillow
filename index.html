@@ -629,8 +629,11 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
+      max-width: 100%;
       min-height: 46px;
-      padding: 12px 16px;
+      padding: 12px 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
       border-radius: var(--radius-md);
       border: 1px solid transparent;
       font-family: var(--font-body);
@@ -741,13 +744,19 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 8px;
+      padding: 11px 6px;
       color: var(--text-secondary);
       font-family: var(--font-body);
       font-weight: 800;
       font-size: 15px;
       cursor: pointer;
       text-align: center;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       transition: all 0.15s ease;
     }
 
@@ -758,10 +767,34 @@
 
     .mode-btn span {
       display: block;
-      font-size: 11px;
-      font-weight: 600;
+      max-width: 100%;
+      font-size: 10.5px;
+      font-weight: 700;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.2px;
+    }
+
+    html[lang="ru"] .mode-btn span {
+      font-size: 9.5px;
+      letter-spacing: -0.35px;
+    }
+
+    @media (min-width: 420px) {
+      .mode-btn {
+        padding: 12px 10px;
+      }
+      .mode-btn span {
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+      html[lang="ru"] .mode-btn span {
+        font-size: 10.5px;
+        letter-spacing: -0.15px;
+      }
     }
 
     .mode-btn.active {
@@ -1471,12 +1504,16 @@
       background: transparent;
       border: none;
       border-radius: var(--radius-sm);
-      padding: 8px 10px;
+      padding: 8px 8px;
       font-family: var(--font-body);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--text-secondary);
       cursor: pointer;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: color 0.22s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
